@@ -66,3 +66,18 @@ selection do not belong inside the profiling loop.
   before reserving output and preserve incomplete runs on failure.
 
 Current APIs and commands are in the [documentation index](README.md).
+
+## Proposed application and hardware architecture
+
+The [2026-12-04 direction proposal](kierunki_i_zastosowania.md) keeps this shared
+core and adds separately scoped application tracks for UAV, PV cameras and IoT.
+Proposed future locations are `applications/<task>/` for task adapters and
+`hardware/fpga/<design>/` / `hardware/mcu/<design>/` for HDL and firmware.
+These directories and integrations are not implemented. Device-specific runtime,
+export and power adapters would remain in the corresponding core subsystems,
+with lazy imports and CPU/mock verification. Application APIs and UIs would
+consume domain events separately from immutable scientific run records.
+
+Jetson remains the first hardware target under the existing Phase 3B gate.
+Each application or additional device needs a reviewed architecture and bounded
+milestone before implementation; this proposal creates no new runtime API.

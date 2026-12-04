@@ -1,7 +1,11 @@
 # Scope and boundaries
 
-EdgeAI is a measurement and experimentation framework for resource-efficient AI,
-initially on Jetson hardware. General workloads include perception, inspection,
+EdgeAI is a general laboratory for resource-efficient AI, combining reusable
+measurement tools, application prototypes and reproducible research. Jetson
+remains the first hardware target; FPGA and microcontroller work are candidate
+extensions. Application directions include benign UAV vision, PV-powered smart
+cameras and sensor-based IoT; see the [direction proposal](kierunki_i_zastosowania.md).
+General workloads include perception, inspection,
 mapping, obstacle perception, model monitoring, reliability, adaptive inference
 and hardware benchmarking.
 

@@ -1,7 +1,7 @@
 # CPU development while Jetson validation is pending
 
-The user approved splitting Phase 3 on 2026-10-12 because the device is expected
-in about three months. Phase 3B is a separate hardware gate, not a prerequisite
+The user approved splitting Phase 3 on 2026-10-12 while waiting for hardware.
+Phase 3B is a separate hardware gate, not a prerequisite
 for developing the CPU/mock portions of Phases 4–6. Each phase still needs its
 own architecture proposal, user review and status update.
 
@@ -16,8 +16,10 @@ own architecture proposal, user review and status update.
 The recommended order is **3A → review → 4 (CPU) → review → 5 (CPU) → review →
 6 (CPU) → review**, with **3B when hardware is available**. The device can arrive
 at any point; 3B does not need to wait for Phase 6. On 2026-10-13 the user accepted
-3A and authorized [Phase 4 CPU work](phase_4_usage.md). Phases 5–6 and research
-experiments still require separate authorization; the schedule does not authorize them.
+3A and authorized [Phase 4 CPU work](phase_4_usage.md). The subsequent INT8 recovery
+and continuation toward 5–6 were authorized with phase reviews, as recorded in
+[status](../STATUS.md). The recovery review remains pending; the sequence does
+not bypass architecture reviews or authorize new research experiments.
 
 CPU timings describe the CPU host. Image quality tests can be reused but must be
 rechecked after backend/precision/export changes. Simulated temperature, memory
@@ -29,3 +31,14 @@ performance/thermal model would need calibration data; none is available yet.
 Completion means separately recording **CPU implementation accepted** and
 **Jetson validation pending/passed** for each relevant stage. Hardware efficiency,
 TensorRT kernel execution and full Phase 3 completion require the real device.
+
+## Application and additional hardware directions
+
+On 2026-12-04 the user retained the general laboratory and added application
+directions for UAV, PV cameras and sensor-IoT, with complementary FPGA/MCU work.
+See the [proposed milestones and platform roles](kierunki_i_zastosowania.md).
+A static application baseline on CPU can be scoped before Phases 5/6; an
+application does not have to wait for every framework feature. FPGA simulation
+and sensor replay can also have independent milestones. Jetson remains the first
+hardware target and still requires the unchanged 3B acceptance gate. No application
+milestone or hardware extension was implemented or accepted by this direction update.

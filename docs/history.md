@@ -115,3 +115,24 @@ an explicitly justified 2e-4 absolute tolerance in the quality config; default
 194 passed, 2 Windows symlink skips, 83.90 s; actual old schema-2/3/4 records read.
 See [the recovery report](int8_diagnosis.md) for reproducible commands, raw evidence,
 coverage/kernel limits and the predeclared gate. Stop before Phase 5 review.
+
+## 2026-12-04 — laboratory and application direction
+
+The user requested that EdgeAI remain a general laboratory while gaining practical
+application tracks and theoretical/research questions suitable for publications.
+Recorded candidate UAV inspection/mapping, PV-powered smart-camera/parking, and
+sensor-IoT tracks; FPGA/Verilog and MCU/TinyML are additional hardware directions.
+Jetson Orin Nano Super remains the first hardware target with the existing 3B gate.
+
+Updated specification identity and navigation, added the
+[Polish direction and architecture proposal](kierunki_i_zastosowania.md), and
+kept implemented CPU capabilities separate from proposed apps and hardware.
+Candidate directories, interfaces, metrics and milestones are design context;
+no application, controller, FPGA/MCU backend or research run was added. The mixed
+INT8 recovery review and phase reviews remain pending. Hardware budget, board,
+first application and acceptance thresholds remain open.
+
+Documentation verification covers local Markdown links, consistency of scope and
+implementation claims, and Git whitespace. Runtime tests were not rerun for this
+documentation-only change; the last full regression remains 194 passed and
+2 Windows symlink skips on 2026-10-15.

@@ -1,8 +1,8 @@
-# Edge AI Research Framework — Agent Development Spec
+# Edge AI Laboratory — Agent Development Spec
 
 ## 0. How to use this document
 
-This document defines **how** the repository is built and **what kind of research it must enable**.
+This document defines **how** the repository is built and **what kinds of applications and research it must enable**.
 It does **not** define specific papers or experiments to run.
 
 - Read this file before any substantial change.
@@ -14,18 +14,33 @@ It does **not** define specific papers or experiments to run.
 
 ## 1. Purpose and identity
 
-A general research framework for studying **resource-efficient AI on embedded hardware**:
-how much compute, memory and energy a model really needs on a real device, and how an embedded system can adapt its compute budget to changing inputs and conditions.
+A general laboratory for developing and studying **resource-efficient AI on embedded hardware**.
+Application needs and research questions guide the work; shared measurement tools
+establish how much compute, memory and energy a solution needs and how it can adapt
+to changing inputs, resource budgets and operating conditions.
 
-First platform: NVIDIA Jetson (Orin Nano Super). Later: other Jetson modules, other embedded accelerators, robotics/UAV platforms.
+First hardware target remains **NVIDIA Jetson Orin Nano Super**. CPU/mock development
+remains mandatory. Additional directions include FPGA acceleration, low-power
+microcontrollers/TinyML, and other embedded accelerators.
 
 Guiding chain:
 
 ```
-model compression → real hardware efficiency → adaptive compute → robust edge autonomy
+application needs / research questions → model and hardware choices → measured tradeoffs → adaptive edge systems
 ```
 
-The repository is a **measurement and experimentation framework**, not an application and not a demo.
+The repository combines a **reusable measurement and experimentation core** with
+separately scoped application prototypes. Candidate tracks are benign UAV vision,
+PV-powered smart cameras and smart-city sensing, and sensor-based IoT. FPGA is a
+hardware and learning track that can serve these applications. Public reproducible
+studies and theoretical work may grow from the same tools.
+
+Direction amendment requested by the user on **2026-12-04**: preserve the general
+EdgeAI laboratory while developing practical application tracks and publication
+questions. See the [Polish laboratory and application plan](docs/kierunki_i_zastosowania.md).
+This records direction and proposed architecture; selecting an application,
+implementing it, buying hardware, or starting research runs requires its own
+concrete scope and the existing review gates.
 
 ---
 
@@ -51,6 +66,12 @@ The abstractions must make the following lines of inquiry easy to set up. They a
 2. **Adaptive compute.** Can a system choose the cheapest sufficient model / precision / input resolution per input or per operating condition — including the real cost of switching?
 3. **Operation under changing conditions.** How do compressed models behave under illumination, weather, blur, noise, scene complexity, viewpoint, and thermal/resource pressure? When does the current model become insufficient?
 4. **Workload generality.** Vision first, but the framework must not preclude small language or vision-language models running on-device (e.g. validating pruning/specialization methods from other projects on real hardware).
+5. **Energy-aware sensing and communication.** How should sampling, inference,
+   transmission and sleep be scheduled under battery/PV constraints while keeping
+   useful information current? Include sensor, communication and standby costs.
+6. **Hardware and model co-design.** When do FPGA or microcontroller implementations
+   help a given workload, considering numerical fidelity, resource use, transfer
+   costs and measured system energy? Compare alternatives under explicit task requirements.
 
 ---
 
@@ -63,6 +84,9 @@ The abstractions must make the following lines of inquiry easy to set up. They a
 5. **Configs over code.** Experiments are defined by config files; code changes should not be required to run a new combination of model × precision × device × workload.
 6. **Measured ≠ estimated.** Every quantity in results carries its provenance (section 9).
 7. **Small and boring beats large and clever.** No plugin registries, factories or class hierarchies until at least two concrete implementations need them.
+8. **Application separation.** Keep task-specific acquisition, domain decisions,
+   messaging and user interfaces outside the reusable measurement core. Firmware
+   and HDL toolchains remain optional and separate from the Python environment.
 
 ---
 
@@ -74,6 +98,10 @@ The abstractions must make the following lines of inquiry easy to set up. They a
 - OpenCV for video/image pipelines.
 - ROS2: not now; keep interfaces compatible with a later adapter.
 - Configs: YAML + typed dataclasses (or pydantic). Do not introduce Hydra or similar frameworks unless asked.
+- Candidate extensions, not installed or implemented: Verilog/SystemVerilog and
+  Vivado/Vitis for FPGA; Brevitas/FINN for selected quantized networks; C/C++ and
+  a separately selected TinyML runtime for microcontrollers; MQTT or HTTP for
+  application telemetry. Review compatibility before choosing a board or stack.
 
 ---
 
@@ -245,6 +273,13 @@ STATUS.md
 
 Do not create experiment folders named after collaborators or specific papers.
 
+Proposed future additions are `applications/<task>/` for public application
+adapters/demos and `hardware/fpga/<design>/` or `hardware/mcu/<design>/` for HDL,
+firmware and build instructions. These paths are architecture proposals, not
+existing APIs or a request to create empty scaffolding. Add them only with a
+reviewed implementation scope. Experiments continue to hold reproducible research
+protocols; partner integrations and results remain under `private/`.
+
 ---
 
 ## 11. Testing
@@ -297,6 +332,14 @@ Controller interface, static/oracle/threshold baselines, switching-cost accounti
 
 **Phase 6 — changing conditions.**
 Perturbation library, time-varying schedules, hooks for model-adequacy signals (confidence, small/large disagreement, input/activation statistics).
+
+**Application and additional hardware tracks — proposed 2026-12-04.**
+These complement phases 3B/5/6 without renumbering them or accepting pending work.
+For each selected track, first review the task, data, architecture, success metrics
+and bounded implementation plan. A static CPU application baseline can precede
+adaptive controllers and perturbations. FPGA simulation and IoT sensor baselines
+can be scoped independently. Stop after each agreed milestone, update `STATUS.md`,
+and obtain review before proceeding. The direction amendment does not start these tracks.
 
 ---
 

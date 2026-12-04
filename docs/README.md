@@ -4,11 +4,14 @@ Start with [current status](../STATUS.md) and the [code map](research_framework.
 The [specification](../EDGE_AI_AGENT_RESEARCH_SPEC.md) defines mandatory scope,
 result invariants and phase gates; other documents describe their implementation.
 
-Po polsku: [Co można zbadać przy pomocy EdgeAI?](mozliwosci_i_eksperymenty.md)
-— możliwości dostępne teraz, planowane fazy i konkretne pomysły eksperymentów.
+Po polsku: [Laboratorium EdgeAI i kierunki zastosowań](kierunki_i_zastosowania.md)
+— cel repo, UAV, kamery z PV, IoT, Jetson, FPGA i pytania pod publikacje.
+[Co można zbadać przy pomocy EdgeAI?](mozliwosci_i_eksperymenty.md)
+opisuje obecne narzędzia CPU i konkretne pomysły eksperymentów.
 
 | Task | Read |
 | --- | --- |
+| Understand the laboratory, application tracks and proposed architecture | [Direction and applications in Polish](kierunki_i_zastosowania.md) |
 | Install CPU dependencies, prepare models, run the reference | [CPU reference](cpu_reference.md) |
 | Use configs, mocks, records and comparisons from Python | [Core API](core_usage.md) |
 | Run longer CPU measurements or replay telemetry | [Sustained CPU and replay](phase_3a_usage.md) |

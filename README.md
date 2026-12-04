@@ -1,8 +1,17 @@
 # EdgeAI
 
-Research framework for measuring resource-efficient AI on embedded hardware.
-Develop on a laptop with CPU/mock backends; the first hardware target is
-NVIDIA Jetson Orin Nano Super.
+General laboratory for developing and studying resource-efficient AI on embedded
+hardware. Shared tools support practical prototypes and reproducible research.
+Develop on a laptop with CPU/mock backends; **NVIDIA Jetson Orin Nano Super remains
+the first hardware target**.
+
+Application directions include UAV inspection/mapping, PV-powered smart cameras
+and parking occupancy, and sensor-based IoT. FPGA/Verilog and microcontroller
+experiments are additional hardware directions. These are planned tracks;
+application adapters, firmware and HDL are not implemented yet.
+
+**Po co jest repo i co dalej:** [laboratorium EdgeAI i kierunki zastosowań](docs/kierunki_i_zastosowania.md)
+— po polsku, z rolą Jetsona, planem FPGA/IoT i pytaniami pod publikacje.
 
 CPU inference, compression tools and immutable reports are implemented.
 Jetson support is pending. See [current status](STATUS.md) for limitations and
@@ -31,6 +40,7 @@ Core imports do not load inference, hardware or YAML libraries.
 
 ## Find your way
 
+- [Laboratorium EdgeAI i kierunki zastosowań — po polsku](docs/kierunki_i_zastosowania.md).
 - [Możliwości repo i pomysły eksperymentów — po polsku](docs/mozliwosci_i_eksperymenty.md).
 - [Code map and execution flow](docs/research_framework.md).
 - [Documentation by task](docs/README.md), including compression and diagnostics.

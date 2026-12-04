@@ -4,6 +4,10 @@ Initial target: NVIDIA Jetson Orin Nano Super. The core must also support a lapt
 CPU and later device adapters. Phase 3A prepares offline telemetry parsing/replay
 and sustained CPU profiling. Live Jetson support and validation remain Phase 3B.
 See the [3A usage](phase_3a_usage.md) and [revised roadmap](cpu_hardware_roadmap.md).
+Practical Jetson roles include a UAV vision companion for inspection/mapping,
+a local inspection station, or a camera/IoT gateway. See the
+[application and platform proposal](kierunki_i_zastosowania.md); FPGA and MCU
+directions complement this target and do not replace its acceptance gate.
 
 Before hardware profiling, automatically capture device identity, OS, JetPack/L4T,
 CUDA, cuDNN, TensorRT and driver versions, memory, power mode, clocks and fan state.

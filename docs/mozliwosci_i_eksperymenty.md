@@ -1,7 +1,13 @@
 # Co można zbadać przy pomocy EdgeAI?
 
-Stan na 15 października 2026 r. Przewodnik po możliwościach i pomysłach na badania.
-Opisane eksperymenty są propozycjami do wyboru; ten dokument ich nie uruchamia.
+Aktualizacja kierunku: 4 grudnia 2026 r. Stan implementacji i ostatnia pełna
+weryfikacja pozostają z 15 października 2026 r. Opisane eksperymenty są propozycjami
+do wyboru; ten dokument ich nie uruchamia.
+
+Repo pozostaje ogólnym laboratorium EdgeAI. Wspólne narzędzia mają obsługiwać
+także wątki aplikacyjne: UAV, kamery z PV i IoT. Ich cel, praktyczna rola Jetsona,
+propozycja rozdzielenia aplikacji od rdzenia oraz ścieżka FPGA/Verilog są opisane
+w [planie kierunków i zastosowań](kierunki_i_zastosowania.md).
 
 **Repo pomaga odpowiedzieć na pytanie: jaki wariant modelu daje wystarczającą
 jakość przy najmniejszym koszcie obliczeń?** Dziś mierzymy ten koszt na CPU jako

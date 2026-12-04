@@ -1,9 +1,27 @@
 # Current status
 
-Updated 2026-10-15. **Mixed INT8 recovery passed its pilot check.
-Ready for review before Phase 5 architecture/implementation.**
+Updated 2026-12-04. **General EdgeAI laboratory direction recorded with application
+tracks for UAV, PV cameras and IoT, plus FPGA exploration. Jetson remains the
+first hardware target. Implementation remains at the mixed INT8 recovery milestone;
+its review and Phase 5 architecture/implementation review are still pending.**
 [Documentation](docs/README.md) · [Code map](docs/research_framework.md) ·
 [History](docs/history.md) · [Polish capabilities guide](docs/mozliwosci_i_eksperymenty.md).
+
+## Direction and current review
+
+- The user requested an application focus while preserving a general laboratory
+  and theoretical/research work for publications. The
+  [Polish direction and architecture proposal](docs/kierunki_i_zastosowania.md)
+  records use cases, platform roles, candidate milestones and open decisions.
+- Jetson: retain Phase 3B and consider UAV inspection/mapping, local visual
+  inspection and a camera/IoT gateway. FPGA and TinyML are complementary tracks.
+- Parking/PV, UAV and sensor-IoT prototypes are candidates, not implemented apps
+  or selected experiments. First task, dataset, acceptance thresholds, FPGA board
+  and budget, and MCU platform remain open.
+- This session changes documentation/specification only. No phase accepted,
+  application implemented, experiment launched or hardware purchase made.
+  Documentation links, scope consistency and whitespace checked; the last full
+  runtime regression remains the 2026-10-15 result below.
 
 ## Implemented
 
@@ -13,7 +31,7 @@ Ready for review before Phase 5 architecture/implementation.**
 - FP16, broad INT8, mixed linear INT8, classifier weight-only INT4 and pruning masks.
 - INT8 diagnosis, shared CPU orchestration and concise documentation/navigation.
 
-## Latest verified step: INT8 recovery
+## Latest verified implementation step: INT8 recovery on 2026-10-15
 
 The user authorized the recovery → 5 → 6 sequence. The predeclared
 [recovery plan and results](docs/int8_diagnosis.md) cover this step; phase reviews
@@ -48,4 +66,6 @@ still apply.
   [acceptance gate](docs/hardware_setup.md).
 - Next: review this recovery, then propose Phase 5 controllers/streaming/switching
   costs. Phase 6 perturbations follow their own review. Neither is implemented yet.
+- Select and review a first application baseline separately; a static CPU prototype
+  need not wait for Phases 5/6. FPGA/MCU work requires its own architecture review.
 - CPU parts of 5–6 can proceed before 3B. Distribution license remains undecided.
