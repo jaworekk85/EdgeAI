@@ -133,8 +133,8 @@ Powtarzanie tych samych obrazów pomaga badać czas, ale nie powiększa próby j
 ## 3. Co odblokowują etapy rozwoju?
 
 To kolejność rozwoju funkcji, a nie obietnica dat. Każda faza wymaga osobnego
-przeglądu. Zakres CPU faz 5 i 6 jest zaimplementowany; odbiór fazy 6 pozostaje
-bieżącą bramką. Faza 3B rozpoczyna się po uzyskaniu sprzętu i zatwierdzeniu obsługi.
+przeglądu. Zakres CPU faz 5 i 6 jest zaimplementowany i odebrany. Faza 3B rozpoczyna
+się po uzyskaniu sprzętu i zatwierdzeniu obsługi, bez ustalonego terminu.
 Katalog adaptacyjny obsługuje obecnie FP32, wspólną rozdzielczość i jeden backend.
 
 | Etap | Nowa możliwość | Przykładowe badanie |

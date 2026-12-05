@@ -15,8 +15,9 @@ application adapters, firmware and HDL are not implemented yet.
 
 CPU inference, compression tools, adaptive FP32 replay with switching-cost traces,
 seeded image conditions, adequacy signals and immutable reports are implemented.
-Jetson support is pending. See [current status](STATUS.md) for limitations and
-the next review, and the [documentation index](docs/README.md) for task guides.
+The user accepted these CPU milestones. Jetson support is pending. See
+[current status](STATUS.md) for scope/limits and the [documentation index](docs/README.md)
+for task guides.
 
 ## Local setup
 

@@ -1,6 +1,6 @@
 # Laboratorium EdgeAI i kierunki zastosowań
 
-Stan kierunku na 4 grudnia 2026 r. **EdgeAI pozostaje ogólnym laboratorium do
+Kierunek z 4 grudnia, stan CPU z 5 grudnia 2026 r. **EdgeAI pozostaje ogólnym laboratorium do
 rozwijania i badania AI na urządzeniach o ograniczonych zasobach.** Wspólne
 narzędzia mają służyć konkretnym zastosowaniom oraz odtwarzalnym badaniom.
 NVIDIA Jetson Orin Nano Super pozostaje pierwszą docelową platformą sprzętową.
@@ -12,10 +12,10 @@ poszerzają warsztat sprzętowy.
 - **Po co:** budować użyteczne systemy EdgeAI i ustalać, jakiej jakości, czasu,
   pamięci i energii wymagają w rzeczywistych warunkach.
 - **Co działa:** pomiary i klasyfikacja obrazów na CPU, kompresja, diagnostyka
-  INT8, raporty i odtwarzalne zapisy wyników. Ostatni krok to mieszany INT8
-  z wynikiem 66% wobec 66,5% FP32 na 200 nowych obrazach.
-- **Co planujemy:** prototypy aplikacji, adaptacyjny wybór modelu, zmienne warunki,
-  pomiary na Jetsonie oraz osobno małe projekty FPGA i sensorowego IoT.
+  INT8, raporty, wybór modeli FP32, zmienne warunki obrazu i odtwarzalne wyniki.
+  Zakresy CPU faz 4–6 są odebrane; ograniczenia opisuje [status](../STATUS.md).
+- **Co planujemy:** osobno wybrane prototypy aplikacji, pomiary na Jetsonie oraz
+  małe projekty FPGA i sensorowego IoT.
 - **Co wybieramy dalej:** pierwszy scenariusz, dane i kryteria odbioru.
   Parking jest propozycją pierwszego demonstratora, a zakres współpracy UAV
   wymaga określenia zadania. Budżet i płytka FPGA pozostają otwarte.
@@ -42,7 +42,7 @@ Ogólny rdzeń pozostaje przydatny także dla przyszłych zadań spoza tej listy
 
 | Część | Odpowiedzialność | Stan |
 | --- | --- | --- |
-| Wspólny rdzeń `src/edge_ai/` | Modele, eksport, wykonanie, pomiary, jakość, pochodzenie danych i raporty | Działa na CPU; kontrolery, perturbacje i sprzęt mają odrębne etapy |
+| Wspólny rdzeń `src/edge_ai/` | Modele, eksport, wykonanie, pomiary, jakość, pochodzenie danych i raporty | Działa na CPU, także adaptacja FP32 i warunki obrazu; sprzęt czeka na 3B |
 | `applications/<task>/` | Dane wejściowe zadania, logika aplikacji, zdarzenia i integracja z API | Proponowana lokalizacja przyszłych prototypów |
 | `hardware/fpga/<design>/` i `hardware/mcu/<design>/` | HDL, firmware, symulacje i instrukcje budowania | Proponowane lokalizacje przyszłych projektów sprzętowych |
 | `experiments/` | Protokół badawczy, konfiguracje, porównania i odtwarzanie wyników | Istnieje przykład referencyjny; nowe badania wymagają wyboru |
@@ -233,11 +233,11 @@ wymaga pytania, przeglądu literatury i dowodów wykraczających poza demonstrat
    dla użytkownika, opóźnienie, aktualność i ograniczenia sprzętu. Zapisać
    skończony zakres pierwszego prototypu.
 3. **Zbudować statyczny punkt odniesienia na CPU.** Adapter zadania, odpowiednia
-   metryka i odtwarzalny raport. Prosty demonstrator nie musi czekać na fazy 5/6.
+   metryka i odtwarzalny raport. Korzystać z istniejącego rdzenia CPU.
 4. **Uruchomić pomiary na Jetsonie po bramce 3B.** Zweryfikować jakość, eksport,
    rzeczywiste wykonanie i energię. W przypadku małego węzła osobno rozważyć MCU.
-5. **Dodać wybraną adaptację i zmienne warunki.** Fazy 5 i 6 zachowują własne
-   przeglądy. Dla PV/IoT zakres może wymagać dodatkowych działań: snu,
+5. **Zastosować adaptację i zmienne warunki do zadania.** Ich zakres CPU już działa.
+   Dla PV/IoT osobny zakres może wymagać dodatkowych działań: snu,
    harmonogramu pomiarów lub transmisji, których obecny plan kontrolera nie obejmuje.
 6. **Wybrać badanie do publikacji.** Po sprawdzeniu literatury i wykonalności
    ustalić protokół i końcową ocenę. Wyniki pilota służą planowaniu.
@@ -246,7 +246,6 @@ Tor nauki FPGA może otrzymać osobny mały zakres: symulacja → przegląd → 
 → przegląd → integracja z wybranym zadaniem. Nie wymaga ukończenia całej ścieżki
 Jetsona. Analogicznie sensorowy prototyp IoT można rozwijać niezależnie.
 
-Bieżąca zmiana obejmuje zapis kierunku i propozycji do przeglądu. Kolejną decyzją
-jest wybór pierwszego zakresu prac. Plan nie uruchamia zakupów, nowych
-eksperymentów ani implementacji aplikacji.
-Historyczny wynik INT8 nadal czeka na przegląd; fazy 3B/5/6 zachowują swoje bramki.
+Kolejną decyzją jest wybór konkretnego zakresu zastosowania lub badania. Ten plan
+nie uruchamia zakupów, eksperymentów ani implementacji aplikacji. Zakresy CPU są
+odebrane; pomiary sprzętowe nadal wymagają fazy 3B.
