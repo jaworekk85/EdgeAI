@@ -10,6 +10,7 @@ from time import perf_counter
 from typing import Literal
 
 from edge_ai.compression.pruning import prune_onnx
+from edge_ai.compression.quality import QualityPolicy, write_quality_report
 from edge_ai.compression.quantization import checkpoint_fp16, quantize_onnx
 from edge_ai.compression.recipe import CompressionDetails, CompressionRecipe
 from edge_ai.compression.verification import (
@@ -40,6 +41,7 @@ class CompressionReferenceConfig:
     architecture: Literal["mobilenet_v3_small", "mobilenet_v3_large"]
     recipes: tuple[CompressionRecipe, ...]
     calibration_per_class: int = 1
+    quality_policy: QualityPolicy | None = None
 
     def __post_init__(self) -> None:
         validate_types(self)
@@ -251,6 +253,9 @@ def run_compression(
     )
     for path in paths:
         print(path)
+    if matrix.quality_policy is not None:
+        report = write_quality_report(workspace, paths, matrix.quality_policy)
+        print(f"Quality assessment: {report}")
     return paths
 
 

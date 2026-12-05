@@ -136,3 +136,167 @@ Documentation verification covers local Markdown links, consistency of scope and
 implementation claims, and Git whitespace. Runtime tests were not rerun for this
 documentation-only change; the last full regression remains 194 passed and
 2 Windows symlink skips on 2026-10-15.
+
+## 2026-12-05 — CPU compression closure
+
+The user approved [the bounded closure scope](phase_4_closure_plan.md), retaining
+mask-based pruning and deferring Jetson Phase 3B without a date. The laboratory
+sequence remains compression → review → Phase 5 → review → Phase 6 → review.
+
+Added `QualityPolicy`/`QualityAssessment`, matching-runtime FP32/data/lineage guards,
+and optional policy in the compression matrix. Completed runs feed a separate
+immutable assessment with policy, Git provenance, source hashes and raw comparison
+metrics. The reader rechecks source identities, copied kernel profiles and quality
+decisions. Reports route private data under `private/results/`; failed-quality
+variants are retained. Historical configs, preparations and run schemas are not
+rewritten. Presentation changes do not invalidate existing structured assessments.
+
+Predeclared `configs/compression/closure_cpu.yaml`: seven fixed recipes and two
+FP32 controls, 200 pilot images treated as development data, 100 disjoint training
+calibration images and a maximum 2-percentage-point accuracy drop. Preparation:
+`artifacts/compression/20261205T173513563857Z_7f58fa022c/prepared.json`.
+The measurement/storage stage took 93.698 s. Both FP32 controls achieved 66.5%;
+FP16 and mixed INT8 achieved 66%, classifier weight-only INT4 65% (all pass).
+Broad INT8 achieved 4%, 25% unstructured masking 33%, 10% channel masking and 2:4
+masking 0% (all fail). No search, training, implicit downloads, graph compaction
+or hardware-energy measurements were added. CPU FP16 remained much slower; dense
+pruning masks did not reduce artifact size or nominal graph dimensions.
+
+Final verified summary:
+`results/compression_closure/20261205T174509448117Z_7255766d01/report.md`, with
+hashed `assessment.json` and nine preserved source runs. A fresh summary corrected
+the table heading to include FP16 floating buffers in target/candidate elements;
+the initial summary and all inference runs remain intact. This is a pipeline
+pilot on previously used images, not independent final accuracy evidence.
+
+Final regression: **221 passed, 2 Windows symlink skips**, 155.97 s, including
+27 assessment tests and ordinary/sustained/compression public smoke. A first
+attempt correctly rejected historical kernel evidence from a different host;
+fresh local preparation of the same legacy matrix restored its smoke without
+weakening the guard. Legacy preparation used for final smoke:
+`artifacts/compression/20261205T173832784641Z_e95e69e816/prepared.json`.
+Actual schema-2/3/4 historical records remained readable. Lint, local Markdown
+links and Git whitespace passed. Stop for Phase 4 milestone review; Phases 5/6
+and application tracks remain unimplemented.
+
+## 2026-12-05 — transition to Phase 5 architecture review
+
+After the CPU compression result review and dataset clarification, the user
+requested continuation to Phases 5 and 6. Recorded the CPU compression milestone
+as accepted for continuation and prepared [the Phase 5 architecture](phase_5_plan.md).
+The proposal covers static and confidence-threshold controllers, separate offline
+oracle analysis, saved-image streaming, two residency strategies, full lifecycle
+costs and schema-5 records for multi-model execution. Phase 6 has a scope preview
+and retains its own review gate after Phase 5.
+
+This planning session changes documentation only; controller code, record schemas
+and runtime results remain unchanged. Architecture review precedes implementation
+under the roadmap's per-phase review requirement. Documentation links and Git
+whitespace checked; runtime tests were not repeated for this proposal. Last full
+regression remains 221 passed and 2 Windows symlink skips.
+
+## 2026-12-05 — Phase 5 CPU implementation
+
+The user approved the Phase 5 architecture. Implemented label-free live controller
+objects, stable full-class softmax confidence, static and current-input threshold
+policies, ordered content-checked saved-image replay and all/one model residency.
+Raw stages charge input preparation, selection, load/release, conversion, warm-up,
+every scout/fallback inference, synchronized completion, materialization and feedback.
+Cleanup attempts every touched runtime even after a failure.
+
+Schema 5 extends `RunRecord` with the full catalog and adaptive stages. Summaries,
+quality, residency and model/end-to-end timing are checked against raw execution;
+active/cold energy remains estimated with explicit windows and configured watts.
+The catalog anchor is not reported as the whole policy's model/nominal work.
+Baseline attribution separates controller and residency/runtime changes, default
+comparisons guard data/catalog/device/settings, and private routing covers every
+catalog entry. Schemas 1–4 remain readable without rewriting historical runs.
+The initial catalog deliberately accepts original FP32 only at common resolution,
+backend and batch 1. No compressed adaptive execution or live camera is claimed.
+
+Separate offline oracle documents reference hashed completed static runs and are
+reverified against raw observations. Pointwise label-aware time estimates omit
+counterfactual stateful switching and never enter live-policy comparisons as
+measured performance. Oracle code is isolated in `reporting/adaptive.py`.
+
+The fixed six-run CPU smoke reused the original 20-image development fixture,
+threshold 0.8 and warm-up 5 per load. Small quality was 70%; large and threshold
+quality were 85%. Each threshold run executed 20 small and 9 large inferences.
+Resident threshold mean end-to-end time was 11.516 ms/input; one-resident replay
+was 79.005 ms/input with 18 active reloads. These descriptive observations validate
+cost accounting, not an efficiency/generalization claim. Offline oracle quality
+was 85% in both modes. Initial development runs and final regression runs were
+retained; no original measurements were overwritten and no assets downloaded.
+
+Retained final live groups:
+`results/adaptive_cpu/20261205T183705780836Z_4204a81088/report.md` and
+`results/adaptive_cpu/20261205T183724780693Z_0958faea61/report.md`.
+Corresponding oracle directories end in `20261205T183720621551Z_4a71ff5f87` and
+`20261205T183742138050Z_a6476cd526`.
+
+Full regression including ordinary/sustained/compression/adaptive public smoke:
+**242 passed, 2 Windows symlink skips**, 253.13 s. Two additional generated real
+PyTorch/ORT cascade tests passed in 7.02 s, for **244 distinct passed tests** overall.
+Twenty analytic/controller/store/stream/oracle tests plus the prepared adaptive
+smoke cover the new phase; the two backend integrations extend those checks.
+Actual historical schema-2/3/4 records remained readable. Lint, local Markdown
+links and Git whitespace passed. See [Phase 5 usage](phase_5_usage.md).
+Stop for Phase 5 milestone review; Phase 6, Jetson and applications remain pending.
+
+## 2026-12-05 — Phase 5 accepted; Phase 6 architecture proposal
+
+The user accepted Phase 5 and requested continuation. Prepared the
+[Phase 6 CPU image/signal architecture](phase_6_plan.md): composable brightness,
+Gaussian blur/noise before normalization, deterministic logical-time schedules,
+input fingerprints, confidence/entropy/input-statistic hooks and disagreement
+only for actually executed models. Proposed schema 6 preserves older run formats
+and records resolved per-frame conditions and charged signal work.
+
+The proposed bounded check uses three fixed input profiles and three existing
+policies, for nine all-resident FP32 CPU runs on the reused 20-image fixture.
+No transform, schema or runtime implementation was made in this planning session;
+no new runs were launched. Architecture review is pending. Documentation links
+and whitespace checked; runtime tests were not repeated for documentation-only
+changes. Last full regression remains 242 passed and 2 Windows symlink skips,
+plus the two real-backend cascade integration tests.
+
+## 2026-12-05 — Phase 6 CPU image/signal implementation
+
+The user approved the Phase 6 architecture. Implemented float RGB brightness,
+separable Gaussian blur and local PCG64 Gaussian noise before normalization;
+logical-time step schedules and deterministic per-input hashed seeds; typed
+fingerprints, pixel mean/std, confidence/entropy and actually executed-model
+disagreement. Live controller hooks remain label-free. Transforms/statistics/hash
+checks and signal work are charged, with no hidden model passes.
+
+Schema 6 extends the same `RunRecord` with per-frame observations/signals. It
+revalidates resolved schedules/seeds, diagnostics and their cost/availability.
+Explicit source replay checks tensor bytes and statistics; ordinary reads need
+no assets. Comparisons guard actual ordered input identities and input conditions;
+robustness reports explicitly expose workload mismatches. Public/private reports
+cannot be mixed even by the mismatch override. Existing schemas 1–5 remain readable.
+
+The nine-run fixed matrix used the same 20 development images, FP32 ONNX Runtime,
+all-resident mode, threshold 0.8 and warm-up 5. Clean quality (small/large/threshold)
+was 70/85/85%; the static composite gave 55/45/55%; scheduled changes gave
+60/75/75%. Threshold executed 29/36/34 model calls across 20 inputs respectively.
+These are synthetic pipeline observations on reused data, not a robustness or
+efficiency guarantee. No assets were downloaded, parameters searched or models trained.
+
+Final report: `results/conditions_cpu/20261205T215840873448Z_e0c0ab22af/report.md`.
+All 180 inputs were replay-verified, policy input observations matched within each
+profile, and scheduled identity frames matched clean inputs. The no-condition
+preprocessor matched all 20 pre-change byte hashes retained in
+`artifacts/conditions_compat/20261205T213931989202Z_573be82f2f/legacy_batches.json`.
+Initial development runs and final regression runs were preserved.
+
+Full regression including ordinary/sustained/compression/adaptive/condition public
+smoke: **271 passed, 2 Windows symlink skips**, 390.91 s. The stricter actual-input
+comparison and private-report guard were additionally verified by **47 passed,
+2 skips** in the condition/comparison/store subset. Actual old schema-2/3/4/5
+records and the prior compression assessment verified. Lint, documentation links
+and Git whitespace passed. See [Phase 6 usage](phase_6_usage.md).
+
+Stop for Phase 6 CPU milestone review. Jetson Phase 3B, compressed adaptive
+catalogs, backend activation taps, hardware resource/thermal pressure and application
+tracks remain separately scoped work.

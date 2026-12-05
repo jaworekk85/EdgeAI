@@ -14,12 +14,14 @@ Paths below are relative to `src/edge_ai/`.
 | Models and data | `models/`, `datasets/`: model identity/loading, image manifests and preprocessing |
 | Export | `export/onnx.py`: exclusive ONNX export and FP32 output parity |
 | Compression | `compression/recipe.py`, `spec.py`, `accounting.py`: recipes, evidence and nominal counts; `quantization.py`, `pruning.py`: transforms; `verification.py`: artifact/profile checks |
+| Compression assessment | `compression/quality.py`: explicit quality-drop policy, matching FP32 evidence, immutable summary and read-time verification; optional policy in the compression matrix |
 | CPU entry points | `reference.py`: original preparation, shared experiment construction, isolated workers and baseline attribution; `compression/reference.py`: compression preparation and shared prepared-matrix validation |
 | Execution | `runtimes/`: small backend protocol, mock, PyTorch and ORT adapters |
 | Measurement | `profiling/`: warm-up, timing scopes, RSS, sustained summaries; `power/`: synthetic sources, trace integration and replay |
 | Device observations | `devices/`: host identity and offline tegrastats parser |
 | Quality and output | `evaluation/`, `reporting/`: classification metrics, guarded comparisons, tables and plots; `records/`: schemas and immutable storage |
-| Future work | `controllers/` is a placeholder; `conditions/` has metadata only, no perturbation transforms |
+| Adaptive execution | `controllers/base.py`, `spec.py`, `baselines.py`; `datasets/stream.py`; `profiling/adaptive.py`; `records/adaptive.py`: CPU/mock policies, ordered replay and schema-5 traces; `reporting/adaptive.py`: live summaries and isolated oracle analysis |
+| Image conditions | `conditions/schedule.py`, `transforms.py`, `observations.py`, `signals.py`: strict seeded transforms, logical time and adequacy signals; `records/conditions.py`: schema-6 checks and explicit asset replay |
 
 Outside the library: `scripts/diagnose_int8.py` contains the bounded numerical
 diagnosis, `configs/` the YAML inputs, and `tests/` invariant checks and CPU fixtures.
@@ -55,8 +57,10 @@ selection do not belong inside the profiling loop.
   to registries, inheritance layers or generic pipeline frameworks.
 - Canonical pretrained checkpoint identity is separate from derived deployment
   artifact hashes. A runtime/precision change must retain its correct attribution.
-- Record schemas 1–4 remain readable; 2 adds real CPU provenance, 3 sustained runs,
-  4 transformed-model evidence. Never rewrite old runs or append reports to them.
+- Record schemas 1–6 remain readable; 2 adds real CPU provenance, 3 sustained runs,
+  4 transformed-model evidence, 5 multi-model adaptive stages, 6 resolved conditions
+  and charged diagnostics. Never rewrite old
+  runs or append reports to them.
 - Device observations are captured, never inferred from requested settings.
   Unknown values remain unavailable with reasons.
 - No measured energy without measured power. Replay and CPU mock watts always

@@ -1,4 +1,4 @@
-"""Condition metadata only; seeded transformations belong to Phase 6."""
+"""Serializable condition metadata; strict execution semantics live in schedule.py."""
 
 from dataclasses import dataclass, field
 from typing import Any

@@ -16,6 +16,14 @@ WORKSPACE = Path(__file__).resolve().parents[1]
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--conditions-prepared", default=None,
+        help="Run the fixed nine-run condition matrix using separately prepared reference assets",
+    )
+    parser.addoption(
+        "--adaptive-prepared", default=None,
+        help="Run the six-policy CPU adaptive smoke using separately prepared reference assets",
+    )
+    parser.addoption(
         "--compression-prepared", default=None,
         help="Run the public compression matrix using this separately prepared.json path",
     )

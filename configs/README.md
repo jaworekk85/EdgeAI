@@ -24,3 +24,20 @@ two runtimes, the public manifest selection and CPU/profiling/power settings.
 `prepare` resolves assets; `run` expands the suite to four fully resolved
 `ExperimentConfig` records. See `docs/cpu_reference.md` for commands. Do not feed
 the suite config to the single-run `load_config` API.
+
+`compression/closure_cpu.yaml` is a compression matrix, loaded by
+`edge_ai.compression.reference.load_matrix`. Its optional `quality_policy` fixes
+the top-1 drop limit in percentage points and declares the evaluation-data role.
+It uses `experiments/reference_quality.yaml` and seven fixed recipes; see
+[compression assessment](../docs/phase_4_usage.md#explicit-quality-assessment).
+
+`experiments/adaptive_cpu.yaml` is the small `AdaptiveSuite` configuration loaded
+by `scripts/run_adaptive_cpu.py`, not a single-run `ExperimentConfig`. The script
+resolves its two-model catalog from verified existing reference assets and stores
+the complete adaptive policy/catalog in each schema-5 config. See
+[Phase 5 usage](../docs/phase_5_usage.md).
+
+`experiments/conditions_cpu.yaml` is the `ConditionSuite` configuration loaded by
+`scripts/run_conditions_cpu.py`. It fixes the three input profiles, logical frame
+rate, seeds and three policies. Execution uses strict supported condition keys;
+historical `Condition` metadata remains readable. See [Phase 6 usage](../docs/phase_6_usage.md).

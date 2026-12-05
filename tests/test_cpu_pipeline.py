@@ -387,3 +387,44 @@ def test_public_record_cannot_embed_private_image_paths(assets):
     record = replace(record, config=config, dataset_manifest=to_dict(manifest))
     with pytest.raises(ValueError, match="private source"):
         ResultStore(assets[0]).write(record, reports=render_reports([record]))
+
+
+@pytest.mark.parametrize("backend", ["pytorch", "onnxruntime"])
+def test_generated_adaptive_cascade_with_real_cpu_backends(assets, backend):
+    pytest.importorskip("psutil")
+    from copy import deepcopy
+
+    from edge_ai.controllers.spec import AdaptiveSpec, VariantBinding
+    from edge_ai.devices.profile import capture_device_profile
+    from edge_ai.profiling.adaptive import profile_adaptive
+
+    root, model, base, manifest, onnx, _ = assets
+    artifact = base.artifact if backend == "pytorch" else onnx
+    small = replace(base.model, id="small", runtime=backend)
+    large = replace(small, id="large")
+    catalog = (VariantBinding(small, artifact), VariantBinding(large, artifact))
+    spec = AdaptiveSpec(catalog, "small", "large", "threshold", "one", threshold=1.0)
+    config = replace(
+        base, model=small, artifact=artifact, adaptive=spec,
+        protocol=ProfilingProtocol(1, 1, 2),
+    )
+    if backend == "pytorch":
+        from edge_ai.runtimes.pytorch import PyTorchRuntime
+
+        runtimes = {m.id: PyTorchRuntime(root, artifact, config.execution,
+                                        loader=lambda *_: deepcopy(model)) for m in (small, large)}
+    else:
+        from edge_ai.runtimes.onnxruntime import ONNXRuntime
+
+        runtimes = {m.id: ONNXRuntime(root, artifact, config.execution) for m in (small, large)}
+    record = profile_adaptive(
+        config, manifest, runtimes, lambda i: manifest.batch(root, 0),
+        provenance=Provenance("b" * 40, False, "2026-12-05T00:00:00Z", {backend: "fixture"}),
+        device=capture_device_profile(), model_file_bytes=2 * artifact.verify(root).stat().st_size,
+    )
+    assert record.schema_version == 5
+    assert record.adaptive.summary()["inference_calls"] == 4
+    assert record.adaptive.summary()["active_loads"] == 3
+    assert record.memory.measured and record.timings.measured
+    assert record.energy.energy_j is None and record.adaptive.cold_energy.energy_j is None
+    record.validate()

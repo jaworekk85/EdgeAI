@@ -1,0 +1,5 @@
+# Fixed pipeline smoke; reused development images, no search or new research run.
+experiment: adaptive_cpu
+runtime: onnxruntime
+threshold: 0.8
+warmup_iterations: 5

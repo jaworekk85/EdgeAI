@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from edge_ai.controllers.spec import AdaptiveSpec
 from edge_ai.datasets.workload import Workload
 from edge_ai.models.variant import ModelVariant
 from edge_ai.profiling.protocol import ProfilingProtocol
@@ -65,11 +66,14 @@ class ExperimentConfig:
     device: DeviceSettings = field(default_factory=DeviceSettings)
     baseline_id: str | None = None
     changed_components: tuple[
-        Literal["model", "compression", "runtime", "device_settings"], ...
+        Literal["model", "compression", "runtime", "device_settings", "controller", "conditions"],
+        ...,
     ] = ()
     artifact: ArtifactIdentity | None = None
     execution: ExecutionSettings | None = None
     power: PowerSettings | None = None
+    adaptive: AdaptiveSpec | None = None
+    observe_conditions: bool = False
 
     def __post_init__(self) -> None:
         validate_types(self)
@@ -79,6 +83,22 @@ class ExperimentConfig:
             raise ValueError("model and workload tasks differ")
         if self.model.resolution != self.workload.resolution:
             raise ValueError("model and workload resolutions differ")
+        if self.adaptive is not None:
+            anchor = self.adaptive.catalog[0]
+            if anchor.model != self.model or anchor.artifact != self.artifact:
+                raise ValueError("adaptive config.model/artifact must identify the catalog anchor")
+            if self.workload.batch_size != 1 or (
+                self.workload.conditions and not self.observe_conditions
+            ):
+                raise ValueError("adaptive replay requires batch 1 without Phase 6 conditions")
+            if self.protocol.sustained_duration_s is not None:
+                raise ValueError("adaptive replay uses input count, not sustained duration")
+        if self.observe_conditions:
+            from edge_ai.conditions.schedule import validate_conditions
+
+            if self.adaptive is None:
+                raise ValueError("observed conditions require the adaptive execution path")
+            validate_conditions(self.workload.conditions, self.workload.frame_rate)
         if len(set(self.changed_components)) != len(self.changed_components):
             raise ValueError("changed_components must not contain duplicates")
         if self.baseline_id is None and self.changed_components:
@@ -189,4 +209,9 @@ def load_config(
     if (workspace / source).resolve().is_relative_to(private_root):
         if config.workload.privacy != "private":
             raise ValueError("a source in private/ requires a private workload")
+    if config.adaptive is not None and config.workload.privacy != "private":
+        if any(binding.artifact and (workspace / binding.artifact.path).resolve().is_relative_to(
+            private_root
+        ) for binding in config.adaptive.catalog):
+            raise ValueError("private catalog artifacts require a private workload")
     return config

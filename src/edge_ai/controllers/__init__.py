@@ -1,1 +1,1 @@
-"""Adaptive compute contracts and baselines; implementation planned."""
+"""Label-free CPU/mock adaptive contracts and static/confidence baselines."""

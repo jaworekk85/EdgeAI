@@ -1,7 +1,7 @@
 # Co można zbadać przy pomocy EdgeAI?
 
-Aktualizacja kierunku: 4 grudnia 2026 r. Stan implementacji i ostatnia pełna
-weryfikacja pozostają z 15 października 2026 r. Opisane eksperymenty są propozycjami
+Aktualizacja: 5 grudnia 2026 r. Fazy 5 i 6 mają działający zakres CPU; ostatnia pełna
+regresja: 271 testów zaliczonych, 2 pominięte na Windows. Opisane badania są propozycjami
 do wyboru; ten dokument ich nie uruchamia.
 
 Repo pozostaje ogólnym laboratorium EdgeAI. Wspólne narzędzia mają obsługiwać
@@ -12,8 +12,8 @@ w [planie kierunków i zastosowań](kierunki_i_zastosowania.md).
 **Repo pomaga odpowiedzieć na pytanie: jaki wariant modelu daje wystarczającą
 jakość przy najmniejszym koszcie obliczeń?** Dziś mierzymy ten koszt na CPU jako
 czas, zużycie pamięci i rozmiar pliku. Po wdrożeniu obsługi Jetsona dojdą pomiary
-mocy, energii i temperatury. Kolejne fazy pozwolą badać automatyczny wybór modelu
-oraz jego zachowanie przy pogarszających się warunkach.
+mocy, energii i temperatury. Na CPU działa już wybór modelu i odtwarzalne zmiany
+jasności, rozmycia i szumu, wraz z zapisem diagnostyki.
 
 ## 1. Co jest dostępne teraz?
 
@@ -29,6 +29,8 @@ sygnały pośrednie wewnątrz sieci.
 | Porównanie PyTorch i ONNX Runtime | Koszt uruchamiania tego samego modelu przez dwa różne środowiska wykonania |
 | Kompresja modelu | FP16, INT8, częściowy INT4 i trzy rodzaje masek pruningowych; sprawdzona macierz korzysta z MobileNetV3 Small |
 | Diagnostyka INT8 | Porównanie wyników, wag i aktywacji; wskazanie miejsc, w których kwantyzacja powoduje duży błąd |
+| Adaptacja CPU | Stały Small/Large i próg pewności dla FP32; dwa tryby pamięci, koszty przełączeń i oracle offline |
+| Warunki i diagnostyka | Jasność, rozmycie, szum, harmonogramy czasu źródła, hashe wejść, pewność/entropia/statystyki obrazu i dostępna niezgodność modeli |
 | Dłuższe działanie na CPU | Powtarzane pełne przebiegi, rzeczywista długość testu i zmiany opóźnienia w czasie |
 | Raport i odtwarzalność | Tabele, wykresy, surowe czasy, konfiguracja, wersje bibliotek, identyfikatory modeli i obrazów; każdy przebieg zapisany osobno |
 
@@ -128,11 +130,12 @@ i rzeczywista liczba inferencji. Trzeba kontrolować inne obciążenia komputera
 **Wynik:** opis stabilności na tym CPU. Same zmiany czasu nie dowodzą przegrzewania.
 Powtarzanie tych samych obrazów pomaga badać czas, ale nie powiększa próby jakości.
 
-## 3. Co odblokują kolejne planowane fazy?
+## 3. Co odblokowują etapy rozwoju?
 
 To kolejność rozwoju funkcji, a nie obietnica dat. Każda faza wymaga osobnego
-przeglądu. Fazy 5 i 6 można rozwijać na CPU przed zakupem Jetsona; 3B rozpoczyna
-się po uzyskaniu sprzętu i zatwierdzeniu jego obsługi.
+przeglądu. Zakres CPU faz 5 i 6 jest zaimplementowany; odbiór fazy 6 pozostaje
+bieżącą bramką. Faza 3B rozpoczyna się po uzyskaniu sprzętu i zatwierdzeniu obsługi.
+Katalog adaptacyjny obsługuje obecnie FP32, wspólną rozdzielczość i jeden backend.
 
 | Etap | Nowa możliwość | Przykładowe badanie |
 | --- | --- | --- |
@@ -140,7 +143,7 @@ się po uzyskaniu sprzętu i zatwierdzeniu jego obsługi.
 | **Faza 6 — zmienne warunki** | Powtarzalne zmiany jasności, rozmycia, szumu i ich harmonogramy; sygnały do oceny wystarczalności modelu | Kiedy model skompresowany przestaje wystarczać i czy potrafimy to wykryć? |
 | **Faza 3B — sprzęt** | Backend TensorRT, obserwacje urządzenia, bieżąca telemetria, rzeczywista moc i temperatura | Które kompresje i strategie wyboru zmniejszają energię przy zachowaniu jakości i limitu opóźnienia? |
 
-### F. Czy automatyczny wybór modelu się opłaca? — po fazie 5
+### F. Czy automatyczny wybór modelu się opłaca? — narzędzia CPU dostępne
 
 Porównać trzy strategie: zawsze Small, zawsze Large oraz wybór na podstawie
 pewności predykcji. Dodać **oracle** jako punkt odniesienia: analizę offline,
@@ -155,9 +158,11 @@ wymagającą przeładowania. Na CPU energia nadal będzie szacowana.
 Może też się okazać, że częste przełączanie pochłania cały zysk. Duża pewność modelu
 nie gwarantuje poprawnej odpowiedzi — to również trzeba ocenić.
 
-### G. Jak kompresja wpływa na odporność? — po fazie 6
+### G. Jak modele zachowują się przy zmianach obrazu? — narzędzia CPU dostępne
 
-Porównać FP32 i wybrane kompresje na tych samych obrazach przy kilku ustalonych
+Obecna ścieżka porównuje modele FP32 przy ustalonych warunkach. Włączenie wariantów
+skompresowanych do katalogu adaptacyjnego wymaga osobnego rozszerzenia; narzędzia
+kompresji pozostają dostępne osobno. Docelowo porównać FP32 i wybrane kompresje przy
 poziomach rozmycia, szumu i jasności. Następnie stworzyć sekwencję, w której warunki
 stopniowo się pogarszają i wracają do normy, i zbadać reakcję kontrolera z fazy 5.
 
@@ -211,19 +216,20 @@ które wskazały problemy do zbadania. Nie są rankingiem metod kompresji.
 
 Najpierw **A i B na większym zbiorze**, aby ustalić punkt odniesienia oraz budżet
 jakości. Wstępny krok obejmujący Small i mieszany INT8 na 200 obrazach już wykonano.
-Dalsze **C** pozostaje osobnym badaniem; można teraz zaprojektować fazę 5
-ze sprawdzonymi wariantami. Faza 5 pozwoli porównać strategie **F**,
-a faza 6 ich odporność w **G**. Po uzyskaniu sprzętu 3B odblokuje **H** niezależnie
+Dalsze **C** pozostaje osobnym badaniem. Dostępny zakres CPU fazy 5 obsługuje
+strategie **F**, a fazy 6 syntetyczne zmiany warunków w **G** dla FP32.
+Po uzyskaniu sprzętu 3B odblokuje **H** niezależnie
 od tego, jak daleko zajdą prace CPU. **D i E** można wybrać jako osobne badania.
 
 Detekcja obiektów, segmentacja, własne zadanie inspekcyjne, małe modele językowe
 czy trening/QAT to możliwe osobne rozszerzenia. Wymagają odpowiednich modeli,
 adapterów danych i metryk; nie są gotowymi funkcjami ani zobowiązaniem faz 5–6.
-Pierwsza wersja kontrolera może operować na sekwencji obrazów. Wejście z kamery,
+Pierwsza wersja kontrolera operuje na sekwencji obrazów. Wejście z kamery,
 dekodowanie wideo czy integracja z robotem wymagają własnych adapterów.
 
 Instrukcje wykonania: [CPU i przygotowanie danych](cpu_reference.md),
 [kompresja](phase_4_usage.md), [diagnostyka INT8](int8_diagnosis.md),
-[dłuższe przebiegi](phase_3a_usage.md). Bieżące ograniczenia i przegląd kolejnej
+[dłuższe przebiegi](phase_3a_usage.md), [adaptacja CPU](phase_5_usage.md),
+[warunki i diagnostyka](phase_6_usage.md). Bieżące ograniczenia i przegląd kolejnej
 fazy są w [STATUS.md](../STATUS.md); wymagania sprzętowe w
 [planie weryfikacji Jetsona](hardware_setup.md).

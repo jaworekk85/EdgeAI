@@ -10,8 +10,12 @@ from edge_ai.utils.serialization import positive
 
 
 class ONNXRuntime:
-    def __init__(self, workspace: Path, artifact: ArtifactIdentity, settings: ExecutionSettings):
+    def __init__(
+        self, workspace: Path, artifact: ArtifactIdentity, settings: ExecutionSettings,
+        *, private: bool = False,
+    ):
         self.workspace, self.artifact, self.settings = workspace, artifact, settings
+        self.private = private
         self.session = self.variant = self._batch = None
 
     def load(self, variant: ModelVariant) -> None:
@@ -27,7 +31,7 @@ class ONNXRuntime:
         options.intra_op_num_threads = self.settings.intra_op_threads
         options.inter_op_num_threads = self.settings.inter_op_threads
         options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
-        path = self.artifact.verify(self.workspace)
+        path = self.artifact.verify(self.workspace, private=self.private)
         self.session = ort.InferenceSession(
             str(path), sess_options=options, providers=[self.settings.provider]
         )
@@ -80,7 +84,9 @@ class ONNXRuntime:
     def memory_report(self):
         self._require_loaded()
         return MemoryReport(
-            model_file_bytes=self.artifact.verify(self.workspace).stat().st_size,
+            model_file_bytes=self.artifact.verify(
+                self.workspace, private=self.private,
+            ).stat().st_size,
             measured=True,
             method="artifact stat; RSS measured by profiler",
         )

@@ -1,71 +1,107 @@
 # Current status
 
-Updated 2026-12-04. **General EdgeAI laboratory direction recorded with application
-tracks for UAV, PV cameras and IoT, plus FPGA exploration. Jetson remains the
-first hardware target. Implementation remains at the mixed INT8 recovery milestone;
-its review and Phase 5 architecture/implementation review are still pending.**
+Updated 2026-12-05. **The approved Phase 6 CPU image/signal scope is implemented
+and verified: 271 tests passed, 2 Windows symlink skips. Stop for milestone review.
+Phase 3B remains deferred until a Jetson is available, without a target date.**
 [Documentation](docs/README.md) · [Code map](docs/research_framework.md) ·
 [History](docs/history.md) · [Polish capabilities guide](docs/mozliwosci_i_eksperymenty.md).
 
 ## Direction and current review
 
-- The user requested an application focus while preserving a general laboratory
-  and theoretical/research work for publications. The
-  [Polish direction and architecture proposal](docs/kierunki_i_zastosowania.md)
-  records use cases, platform roles, candidate milestones and open decisions.
-- Jetson: retain Phase 3B and consider UAV inspection/mapping, local visual
-  inspection and a camera/IoT gateway. FPGA and TinyML are complementary tracks.
-- Parking/PV, UAV and sensor-IoT prototypes are candidates, not implemented apps
-  or selected experiments. First task, dataset, acceptance thresholds, FPGA board
-  and budget, and MCU platform remain open.
-- This session changes documentation/specification only. No phase accepted,
-  application implemented, experiment launched or hardware purchase made.
-  Documentation links, scope consistency and whitespace checked; the last full
-  runtime regression remains the 2026-10-15 result below.
+- The user approved the [CPU compression closure scope](docs/phase_4_closure_plan.md)
+  on 2026-12-05: explicit quality gates and truthful CPU reports, retaining
+  mask-based pruning. Physical channel removal and training-based recovery remain
+  separate scopes. The user subsequently reviewed the results and requested the
+  next phases; the CPU compression milestone is accepted for continuation.
+- The user approved the [Phase 5 CPU architecture](docs/phase_5_plan.md): live static/threshold
+  controllers, isolated offline oracle analysis, saved-image streaming, two model
+  residency modes, full switching-cost accounting and a schema-5 extension of
+  `RunRecord`. The user accepted this milestone and requested continuation. See
+  [commands, scopes and limitations](docs/phase_5_usage.md).
+- The user approved the [Phase 6 architecture](docs/phase_6_plan.md): seeded pixel
+  transforms, logical-time schedules, adequacy signals and schema-6 provenance.
+  The CPU implementation is verified and awaits milestone acceptance. See
+  [condition replay usage](docs/phase_6_usage.md). No application or hardware scope
+  was added by this implementation.
+- Agreed laboratory sequence: CPU compression closure → review → Phase 5 adaptive
+  compute → review → Phase 6 changing conditions → review. Hardware validation is
+  independent and pending. Phase 6 CPU review is the current boundary.
+- UAV, parking/PV and sensor-IoT remain candidate applications for the general
+  laboratory. The [direction proposal](docs/kierunki_i_zastosowania.md) records
+  their roles; no application, FPGA/MCU work or hardware purchase was started.
 
 ## Implemented
 
 - Typed metadata/configs, provenance, immutable/private results and guarded reports.
-- PyTorch/ORT CPU inference, quality, timing, RSS and sustained profiling.
+- PyTorch/ORT CPU inference, classification quality, timing, RSS and sustained profiling.
 - Offline tegrastats parsing/replay; power remains synthetic.
 - FP16, broad INT8, mixed linear INT8, classifier weight-only INT4 and pruning masks.
-- INT8 diagnosis, shared CPU orchestration and concise documentation/navigation.
+- INT8 diagnosis and shared CPU orchestration.
+- Optional typed compression quality policy, matching-runtime FP32 assessment,
+  immutable summary with hashed source evidence, private routing and read-time
+  decision verification. Historical matrices and run schemas remain supported.
+- Static/current-input threshold controllers, immutable ordered replay, all/one
+  residency, full load/release/warm-up/scout traces and schema-5 records. Live
+  controller context/feedback exclude true labels. Offline oracle documents retain
+  hashed static sources and explicitly counterfactual costs.
+- Seeded brightness/Gaussian blur/noise, static and logical-time schedules,
+  normalized input fingerprints, input statistics and charged confidence/entropy/
+  executed-model disagreement. Schema 6 validates resolved conditions and signals;
+  explicit replay checks input bytes. Historical schemas 1–5 remain readable.
 
-## Latest verified implementation step: INT8 recovery on 2026-10-15
+## Latest verified milestone: Phase 6 CPU — 2026-12-05
 
-The user authorized the recovery → 5 → 6 sequence. The predeclared
-[recovery plan and results](docs/int8_diagnosis.md) cover this step; phase reviews
-still apply.
+Fixed [nine-run matrix](configs/experiments/conditions_cpu.yaml): three policies,
+three input profiles, existing **20 development images**, ONNX Runtime FP32,
+all-resident mode, threshold **0.8**, warm-up **5 per load**. No downloads or tuning.
 
-- Added `int8_scope: linear`: Gemm/MatMul quantization with Conv FP32; default
-  `all` and legacy metadata remain supported without rewriting old files.
-- Calibrated on 100 train images; evaluated on 200 validation images excluding
-  the historical twenty by path and digest. Exclusion participates in cache identity.
-- FP32 **133/200 (66.5%)**, mixed INT8 **132/200 (66%)**, broad INT8 **7/200 (3.5%)**.
-  Mixed drop **0.5 points** passes the predeclared 2-point pilot limit.
-- Mixed artifact **5.37 MB versus 10.46 MB**, targeting 1,613,824 / 2,525,832 eligible
-  weights; all 52 Conv weights remain FP32. Hashed evidence observed QGemm events.
-- Post-regression model mean/p95: FP32 **2.75/3.06 ms**, mixed **2.49/2.78 ms**.
-  Descriptive CPU observations, not a statistically established speedup.
-- Full regression with legacy ordinary/sustained/compression smoke:
-  **194 passed, 2 Windows symlink skips**, 83.90 s; added scope guards also passed.
-- FP32 export required explicit `atol=2e-4` for this larger subset, with recorded
-  numerical justification and exact top-1 parity. Default remains 5e-5.
-  Failed preparation retained; matching completed preparation reused.
-- Old schema-2/3/4 records remain readable. Pilot gate, provenance and run hashes
-  are retained; lint, links and whitespace verified.
+| Input profile | Static small | Static large | Threshold |
+| --- | ---: | ---: | ---: |
+| Clean | 70% | 85% | 85% |
+| Static brightness + blur + noise | 55% | 45% | 55% |
+| Scheduled changes | 60% | 75% | 75% |
 
-## Limits and next review
+- [Final robustness report](results/conditions_cpu/20261205T215840873448Z_e0c0ab22af/report.md)
+  retains all nine source runs, raw stages and visible workload mismatches.
+  Threshold used 29/36/34 inference calls on 20 inputs for clean/static/scheduled
+  profiles, with no free diagnostic model passes. These are pilot observations,
+  not generalization or calibrated adequacy claims.
+- All policy inputs matched within each profile. The runner explicitly replayed
+  all 180 saved inputs and verified fingerprints/statistics. Scheduled identity
+  frames matched clean input bytes. Original no-condition preprocessing matched
+  all 20 pre-change byte hashes retained under
+  `artifacts/conditions_compat/20261205T213931989202Z_573be82f2f/legacy_batches.json`.
 
-- This is a partial INT8 recipe and a bounded Imagenette pilot, not a deployment
-  guarantee or full-network recovery. Broad INT8 still loses quality.
-- Pruning quality recovery/training remains separate. Dense masks preserve shapes;
-  CPU FP16 was slower, and INT4 covers classifier weights only.
+## Accepted preceding milestones
+
+- Phase 5: six CPU policy/residency runs; 20 small + 9 large calls in threshold
+  mode. Observed mean end-to-end cost was 11.516 ms/input with resident models
+  versus 79.005 ms with 18 active reloads. Reports and isolated oracle evidence
+  remain linked in [history](docs/history.md) and [usage](docs/phase_5_usage.md).
+- CPU compression closure: on 200 pilot images, FP32 66.5%, FP16/mixed INT8 66%,
+  classifier weight-only INT4 65% passed the 2-point drop limit. Broad INT8 and
+  pruning masks failed. [Assessment](results/compression_closure/20261205T174509448117Z_7255766d01/report.md)
+  and [earlier diagnosis](docs/int8_diagnosis.md) remain preserved; no pruning
+  recovery or physical channel removal was claimed.
+
+## Verification and limits
+
+- Full regression with ordinary/sustained/compression/adaptive/condition public
+  smoke: **271 passed, 2 Windows symlink skips**, 390.91 s. Follow-up condition,
+  comparison and storage guards: **47 passed, 2 skips** after strengthening actual
+  input-identity/private-report checks. Lint and local links passed. Actual
+  historical schemas 2/3/4/5 remained readable; the old compression assessment verified.
+- A first regression attempt correctly rejected old compression kernel evidence
+  from another host. Re-preparing the legacy matrix locally made its smoke pass;
+  historical preparations/results were preserved. Actual schema-2/3/4 records read.
 - No measured energy, TensorRT compatibility, sparse acceleration or Jetson
-  performance is established. Phase 3B awaits hardware and its
-  [acceptance gate](docs/hardware_setup.md).
-- Next: review this recovery, then propose Phase 5 controllers/streaming/switching
-  costs. Phase 6 perturbations follow their own review. Neither is implemented yet.
-- Select and review a first application baseline separately; a static CPU prototype
-  need not wait for Phases 5/6. FPGA/MCU work requires its own architecture review.
-- CPU parts of 5–6 can proceed before 3B. Distribution license remains undecided.
+  performance is established. Phase 3B retains its [acceptance gate](docs/hardware_setup.md).
+- Pilot quality is task/data-specific. Broad INT8 and the fixed pruning recipes
+  remain unsuitable under this pilot policy. INT4 has partial weight coverage;
+  FP16 tensor dtype does not establish native half arithmetic.
+- Adaptive/conditioned catalogs support original FP32 at one common resolution/
+  backend and batch 1. Replay is unpaced saved images; transformations are
+  synthetic. Live cameras, activation taps, hardware pressure and compressed
+  adaptive catalogs remain extensions. No hardware memory/energy guarantee exists.
+- Next: review the Phase 6 CPU milestone. Further application/hardware/research
+  work needs its own concrete scope. Distribution license remains undecided.

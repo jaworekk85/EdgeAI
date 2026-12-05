@@ -13,7 +13,8 @@ application adapters, firmware and HDL are not implemented yet.
 **Po co jest repo i co dalej:** [laboratorium EdgeAI i kierunki zastosowań](docs/kierunki_i_zastosowania.md)
 — po polsku, z rolą Jetsona, planem FPGA/IoT i pytaniami pod publikacje.
 
-CPU inference, compression tools and immutable reports are implemented.
+CPU inference, compression tools, adaptive FP32 replay with switching-cost traces,
+seeded image conditions, adequacy signals and immutable reports are implemented.
 Jetson support is pending. See [current status](STATUS.md) for limitations and
 the next review, and the [documentation index](docs/README.md) for task guides.
 

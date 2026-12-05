@@ -1,0 +1,17 @@
+# Fixed development/pipeline validation; no recipe search or final accuracy claim.
+# Uses configs/experiments/reference_quality.yaml (200 validation images).
+experiment: compression_closure
+architecture: mobilenet_v3_small
+calibration_per_class: 10
+quality_policy:
+  metric: top1_accuracy
+  max_drop_pp: 2.0
+  evaluation_role: development
+recipes:
+  - {id: fp16, method: fp16}
+  - {id: int8-all, method: int8}
+  - {id: int8-linear, method: int8, int8_scope: linear}
+  - {id: int4-weights, method: int4, block_size: 32}
+  - {id: prune-unstructured, method: unstructured, amount: 0.25}
+  - {id: prune-channel, method: channel, amount: 0.1}
+  - {id: prune-2of4, method: '2:4'}

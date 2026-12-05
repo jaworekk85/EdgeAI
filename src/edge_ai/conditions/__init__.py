@@ -1,1 +1,1 @@
-"""Seeded operating-condition transforms and schedules; implementation planned."""
+"""Seeded pixel transforms, logical schedules and portable adequacy diagnostics."""

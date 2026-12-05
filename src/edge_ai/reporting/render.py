@@ -28,6 +28,10 @@ def pareto_indices(costs: list[float], qualities: list[float]) -> list[int]:
 
 
 def render_reports(records: list[RunRecord], *, allow_mismatch: bool = False) -> dict[str, bytes]:
+    if any(record.adaptive is not None for record in records):
+        from edge_ai.reporting.adaptive import render_adaptive_reports
+
+        return render_adaptive_reports(records, allow_mismatch=allow_mismatch)
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
 

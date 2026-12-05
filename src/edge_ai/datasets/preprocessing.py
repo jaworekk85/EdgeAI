@@ -27,7 +27,7 @@ class PreprocessingSpec:
             positive(value, "normalization std")
 
 
-def preprocess_image(path: Path, spec: PreprocessingSpec):
+def load_rgb_crop(path: Path, spec: PreprocessingSpec):
     import numpy as np
     from PIL import Image
 
@@ -42,9 +42,23 @@ def preprocess_image(path: Path, spec: PreprocessingSpec):
         crop_h, crop_w = spec.crop
         left, top = round((size[0] - crop_w) / 2), round((size[1] - crop_h) / 2)
         image = image.crop((left, top, left + crop_w, top + crop_h))
-        array = np.asarray(image, dtype=np.float32).transpose(2, 0, 1) / np.float32(255)
+        array = np.asarray(image, dtype=np.float32) / np.float32(255)
+    return array
+
+
+def normalize_rgb(pixels, spec: PreprocessingSpec):
+    import numpy as np
+
+    if (pixels.shape != (*spec.crop, 3) or pixels.dtype != np.float32
+            or not np.isfinite(pixels).all()):
+        raise ValueError("normalization requires finite float32 cropped RGB pixels")
+    array = pixels.transpose(2, 0, 1)
     array = (array - np.asarray(spec.mean, dtype=np.float32)[:, None, None]) / np.asarray(
         spec.std,
         dtype=np.float32,
     )[:, None, None]
     return np.ascontiguousarray(array[None], dtype=np.float32)
+
+
+def preprocess_image(path: Path, spec: PreprocessingSpec):
+    return normalize_rgb(load_rgb_crop(path, spec), spec)

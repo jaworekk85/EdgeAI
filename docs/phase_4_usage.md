@@ -44,6 +44,59 @@ start. Failed preparations are retained; rerun creates a different directory.
 Public ONNX inputs must store tensors inline. External tensor file references,
 including nested constants, are rejected before any referenced files are loaded.
 
+## Explicit quality assessment
+
+Matrices can optionally declare `quality_policy` with `metric: top1_accuracy`,
+`max_drop_pp` (0–100 percentage points) and `evaluation_role` (`development` by
+default, or explicitly `held_out`). A drop equal to the limit passes. Quality
+failure preserves the variant and its measurements; it is not an execution error
+and does not imply that another recipe was automatically tried. Missing evidence
+or incompatible settings are errors, never passing assessments.
+
+The fixed [closure matrix](../configs/compression/closure_cpu.yaml) covers FP16,
+broad and mixed INT8, weight-only INT4 and all three existing pruning methods.
+It uses the verified 200-image pilot as **development/pipeline validation**, with
+100 disjoint training calibration images and a predeclared 2-point drop limit.
+Pruning amounts are fixed at 25% unstructured and 10% channel masking; 2:4 has its
+fixed pattern. No search, training, physical channel removal or downloads occur.
+
+Use the existing quality reference preparation, or prepare it separately using
+the [documented exclusion procedure](int8_diagnosis.md#reproduce). Then run:
+
+```sh
+python -m edge_ai.compression.reference prepare --config configs/compression/closure_cpu.yaml --reference-config configs/experiments/reference_quality.yaml --reference-prepared artifacts/reference/ec224752df73e653/prepared.json
+python -m edge_ai.compression.reference run --config configs/compression/closure_cpu.yaml --prepared artifacts/compression/<printed-id>/prepared.json
+```
+
+The run creates nine ordinary immutable run directories and prints a separate
+`Quality assessment: <path>`. That fresh directory contains `assessment.json`,
+`report.md` and completion markers with hashes. It is an assessment document,
+not an additional inference run: its marker has
+`kind: compression_quality_assessment`, and it has no `metrics.json`.
+It references completed runs without modifying them. A failed/interrupted report
+cannot be read as complete. Private inputs are assessed under `private/results/`.
+
+The JSON retains the policy, generator Git provenance, source paths and hashes,
+dataset/artifact identities, baseline quality, quality decisions, actual CPU
+metrics, nominal counts, compression coverage and power/energy provenance. A
+quality pass is separate from the observed file-size and latency differences.
+The Markdown summary explicitly labels dense pruning and unknown kernel support.
+The API rejects mismatched data, runtime versions, settings or FP32 lineage; it
+offers no mismatch override. Recheck a report and recompute its decisions with:
+
+```python
+from pathlib import Path
+from edge_ai.compression.quality import read_quality_report
+
+data = read_quality_report(Path.cwd(), Path("<printed-assessment-path>"))
+```
+
+Historical configurations without a policy still decode and run as before. No
+old preparation, result or run schema is rewritten. Adding a policy to a matrix
+requires separate preparation matching that matrix. Evaluation-role metadata
+records the user's declared protocol; it cannot detect prior human use of data.
+This pilot is not an independent final accuracy evaluation or a deployment gate.
+
 ## Method boundaries
 
 | Method | Implemented behavior | Interpretation |
@@ -85,6 +138,9 @@ artifact digest, profile digest, host identity and ORT version constitute the
 evidence. Counts are **execution events across verification inputs**, not unique
 layers. Merely loading QDQ or counting graph nodes does not establish execution.
 Raw-profile counts are verified against metadata before benchmarking/storage.
+Kernel evidence is tied to its preparation host/runtime. After moving the repo
+to another machine, prepare a new compression matrix before benchmarking it;
+historical results and preparations remain intact and readable.
 
 Schema-4 records require typed compression details and matching artifact lineage,
 calibration identity, source checkpoint, device/runtime and kernel evidence.
@@ -116,9 +172,10 @@ authorized [INT8 follow-up diagnosis](int8_diagnosis.md) subsequently isolated
 activation QDQ as sufficient to reproduce the collapse and demonstrated loss of
 small channel signals at the first depthwise input. Classifier INT8 weight rounding
 and full-network weight-only controls retained quality on this fixture. No
-calibration search, layer exclusion sweep or fine-tuning was performed. A separate
-recovery task is needed to select an accuracy/performance target on a representative
-subset and validate a revised deployment recipe.
+calibration search, layer exclusion sweep or fine-tuning was performed. The mixed
+linear recipe subsequently passed the bounded recovery pilot described above;
+the broad recipe remains a quality failure. Further deployment-specific recovery
+requires a separate target and evaluation protocol.
 
 TensorRT compatibility, native FP16/INT8/INT4 execution, 2:4 eligibility and sparse
 kernel selection, shared-memory behavior and measured device energy still need

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,11 @@ from edge_ai.utils.serialization import safe_name, to_dict
 
 
 def _settings(record: RunRecord) -> dict[str, Any]:
+    observed_inputs = None
+    if record.config.observe_conditions:
+        encoded = json.dumps(to_dict([f.observation for f in record.adaptive.frames]),
+                             sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        observed_inputs = hashlib.sha256(encoded).hexdigest()
     return {
         "resolution": record.config.workload.resolution,
         "power_mode": record.device.power_mode,
@@ -21,6 +27,18 @@ def _settings(record: RunRecord) -> dict[str, Any]:
         "preprocessing": to_dict(record.config.workload.preprocessing),
         "execution": to_dict(record.config.execution),
         "quality_metric": record.quality_metric,
+        "execution_kind": "adaptive" if record.config.adaptive is not None else "single",
+        "adaptive_catalog": to_dict(record.config.adaptive.catalog)
+        if record.config.adaptive else None,
+        "residency": record.config.adaptive.residency if record.config.adaptive else None,
+        "adaptive_device": to_dict(record.device) if record.config.adaptive else None,
+        "adaptive_versions": record.provenance.runtime_versions if record.config.adaptive else None,
+        "adaptive_power": to_dict(record.config.power) if record.config.adaptive else None,
+        "adaptive_measured": record.timings.measured if record.config.adaptive else None,
+        "conditions": to_dict(record.config.workload.conditions),
+        "source_frame_rate": record.config.workload.frame_rate,
+        "observe_conditions": record.config.observe_conditions,
+        "observed_inputs": observed_inputs,
         "profiling_protocol": to_dict(record.config.protocol),
         "workload": {
             "task": record.config.workload.task,
@@ -35,6 +53,27 @@ def _settings(record: RunRecord) -> dict[str, Any]:
 def baseline_changes(baseline: RunRecord, record: RunRecord) -> set[str]:
     old, new = to_dict(baseline.config.model), to_dict(record.config.model)
     changes = set()
+    if (baseline.config.workload.conditions, baseline.config.workload.frame_rate,
+        baseline.config.observe_conditions) != (
+        record.config.workload.conditions, record.config.workload.frame_rate,
+        record.config.observe_conditions,
+    ):
+        changes.add("conditions")
+    old_adaptive, new_adaptive = baseline.config.adaptive, record.config.adaptive
+    if old_adaptive != new_adaptive:
+        if old_adaptive is None or new_adaptive is None:
+            changes.add("model")
+        else:
+            if old_adaptive.catalog != new_adaptive.catalog:
+                changes.add("model")
+            if old_adaptive.residency != new_adaptive.residency:
+                changes.add("runtime")
+            old_policy, new_policy = to_dict(old_adaptive), to_dict(new_adaptive)
+            for item in (old_policy, new_policy):
+                item.pop("catalog")
+                item.pop("residency")
+            if old_policy != new_policy:
+                changes.add("controller")
     old_compression, new_compression = old.pop("compression"), new.pop("compression")
     if old_compression.get("details") is not None or new_compression.get("details") is not None:
         # A derived variant's label/precision is compression, not new pretrained weights.
@@ -91,6 +130,8 @@ def comparison_rows(
         raise ValueError("comparison requires at least one record")
     for record in records:
         record.validate()
+    if len({record.config.workload.privacy for record in records}) != 1:
+        raise ValueError("public and private results require separate reports")
     if len({record.run_id for record in records}) != len(records):
         raise ValueError("comparison contains duplicate run ids")
     settings = [_settings(record) for record in records]
@@ -173,6 +214,23 @@ def comparison_rows(
                 "settings_mismatch": to_dict(mismatch),
             }
         )
+    for record, row in zip(records, rows):
+        if record.adaptive is not None:
+            spec = record.config.adaptive
+            row.update(
+                variant=spec.name,
+                parameters=None, flops=None,
+                counting_method="per-variant catalog; anchor counts are not policy work",
+                compression_details=None,
+                catalog=to_dict(spec.catalog),
+                adaptive_summary=record.adaptive.summary(),
+                end_to_end_latency=record.end_to_end_timings.summary(1),
+            )
+            if record.config.observe_conditions:
+                conditions = record.config.workload.conditions
+                profile = ("scheduled" if any(c.schedule for c in conditions) else "static")
+                profile = profile if conditions else "clean"
+                row.update(variant=f"{spec.name} / {profile}", condition_profile=profile)
     return rows
 
 

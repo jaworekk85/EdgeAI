@@ -1,0 +1,28 @@
+# Fixed pipeline smoke on the reused 20-image fixture. No tuning or training.
+experiment: conditions_cpu
+runtime: onnxruntime
+threshold: 0.8
+warmup_iterations: 5
+frame_rate: 1.0
+profiles:
+  - name: clean
+    conditions: []
+  - name: static
+    conditions:
+      - {kind: brightness, seed: 7, parameters: {factor: 0.5}}
+      - {kind: gaussian_blur, seed: 7, parameters: {sigma: 1.0}}
+      - {kind: gaussian_noise, seed: 7, parameters: {sigma: 0.03}}
+  - name: scheduled
+    conditions:
+      - kind: brightness
+        seed: 7
+        parameters: {factor: 1.0}
+        schedule: [[5.0, {factor: 0.5}]]
+      - kind: gaussian_blur
+        seed: 7
+        parameters: {sigma: 0.0}
+        schedule: [[10.0, {sigma: 1.0}]]
+      - kind: gaussian_noise
+        seed: 7
+        parameters: {sigma: 0.0}
+        schedule: [[15.0, {sigma: 0.03}]]

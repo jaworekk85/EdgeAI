@@ -19,9 +19,11 @@ class PyTorchRuntime:
         settings: ExecutionSettings,
         *,
         loader: Callable = load_pytorch_model,
+        private: bool = False,
     ) -> None:
         self.workspace, self.artifact, self.settings = workspace, artifact, settings
         self.loader = loader
+        self.private = private
         self.model = self.variant = self._batch = None
 
     def load(self, variant: ModelVariant) -> None:
@@ -37,7 +39,7 @@ class PyTorchRuntime:
             raise ValueError("checkpoint identity differs from variant")
         if variant.precision not in ("fp32", "fp16"):
             raise ValueError("PyTorch CPU adapter supports only FP32/FP16")
-        path = self.artifact.verify(self.workspace)
+        path = self.artifact.verify(self.workspace, private=self.private)
         torch.set_num_threads(self.settings.intra_op_threads)
         if torch.get_num_interop_threads() != self.settings.inter_op_threads:
             torch.set_num_interop_threads(self.settings.inter_op_threads)
@@ -102,7 +104,9 @@ class PyTorchRuntime:
     def memory_report(self) -> MemoryReport:
         self._require_loaded()
         return MemoryReport(
-            model_file_bytes=self.artifact.verify(self.workspace).stat().st_size,
+            model_file_bytes=self.artifact.verify(
+                self.workspace, private=self.private,
+            ).stat().st_size,
             measured=True,
             method="artifact stat; RSS measured by profiler",
         )

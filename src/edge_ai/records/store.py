@@ -66,8 +66,8 @@ class ResultStore:
             raise ValueError("unsupported report artifact name or content")
         if sum(len(value) for value in reports.values()) > 50 * 1024 * 1024:
             raise ValueError("report artifacts exceed size limit")
-        if record.schema_version in (2, 3, 4) and set(reports) != allowed_reports:
-            raise ValueError("schema version 2/3/4 requires complete reports before storage")
+        if record.schema_version in (2, 3, 4, 5, 6) and set(reports) != allowed_reports:
+            raise ValueError("schema version 2/3/4/5/6 requires complete reports before storage")
         safe_name(record.config.experiment, "experiment")
         root = self._root(record.config.workload.privacy)
         private_root = (self.workspace / "private").resolve()
@@ -76,6 +76,10 @@ class ResultStore:
             sources.append(record.config.artifact.path)
         if record.dataset_manifest is not None:
             sources.extend(item["path"] for item in record.dataset_manifest["samples"])
+        if record.config.adaptive is not None:
+            for binding in record.config.adaptive.catalog:
+                if binding.artifact is not None:
+                    sources.append(binding.artifact.path)
         details = record.config.model.compression.details
         kernel_profile = None
         if details is not None:
@@ -128,6 +132,8 @@ class ResultStore:
             _json(run / "traces" / "idle_power.json", record.idle_power_trace)
         if record.sustained is not None:
             _json(run / "traces" / "sustained.json", record.sustained)
+        if record.adaptive is not None:
+            _json(run / "traces" / "adaptive.json", record.adaptive)
         if details is not None:
             _json(run / "compression.json", details)
         if kernel_profile is not None:
@@ -158,7 +164,8 @@ class ResultStore:
             not isinstance(marker, dict)
             or type(marker.get("schema_version")) is not int
             or marker
-            not in [{"status": "complete", "schema_version": version} for version in (1, 2, 3, 4)]
+            not in [{"status": "complete", "schema_version": version}
+                    for version in (1, 2, 3, 4, 5, 6)]
         ):
             raise ValueError("invalid completion marker")
         with (run / "metrics.json").open(encoding="utf-8") as stream:
@@ -170,4 +177,20 @@ class ResultStore:
         expected = self._root(record.config.workload.privacy)
         if not run.is_relative_to(expected):
             raise ValueError("stored privacy classification differs from its result tree")
+        if record.config.adaptive is not None and record.config.workload.privacy != "private":
+            sources = [record.config.workload.source_id]
+            sources.extend(item["path"] for item in record.dataset_manifest["samples"])
+            sources.extend(b.artifact.path for b in record.config.adaptive.catalog if b.artifact)
+            if any((self.workspace / source).resolve().is_relative_to(
+                (self.workspace / "private").resolve()
+            ) for source in sources):
+                raise ValueError("private catalog/data cannot be read as public adaptive results")
+        if record.adaptive is not None:
+            from edge_ai.records.adaptive import AdaptiveTrace
+
+            stored = from_dict(AdaptiveTrace, json.loads(
+                (run / "traces" / "adaptive.json").read_text(encoding="utf-8")
+            ))
+            if stored != record.adaptive:
+                raise ValueError("stored adaptive trace differs from validated record")
         return record

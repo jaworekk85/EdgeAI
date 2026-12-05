@@ -11,6 +11,7 @@ from edge_ai.config import ExperimentConfig
 from edge_ai.devices.profile import DeviceProfile
 from edge_ai.power.trace import EnergyResult, PowerTrace, integrate_trace
 from edge_ai.profiling.sustained import SustainedSummary, summarize_sustained
+from edge_ai.records.adaptive import AdaptiveTrace, validate_adaptive
 from edge_ai.runtimes.base import MemoryReport
 from edge_ai.utils.provenance import Provenance
 from edge_ai.utils.serialization import from_dict, positive, safe_name, to_dict, validate_types
@@ -82,25 +83,34 @@ class RunRecord:
     quality: float | None = None
     temperature_start_c: float | None = None
     temperature_end_c: float | None = None
-    schema_version: Literal[1, 2, 3, 4] = 1
+    schema_version: Literal[1, 2, 3, 4, 5, 6] = 1
     idle_power_trace: PowerTrace | None = None
     dataset_manifest: dict[str, Any] | None = None
     sustained: SustainedSummary | None = None
+    adaptive: AdaptiveTrace | None = None
 
     def __post_init__(self) -> None:
         validate_types(self)
         safe_name(self.run_id, "run_id")
         positive(self.run_duration_s, "run_duration_s")
         config = self.config
-        if config.model.runtime in ("pytorch", "onnxruntime") and self.schema_version not in (
-            2, 3, 4,
+        if self.schema_version not in (5, 6) and (
+            self.adaptive is not None or config.adaptive is not None
         ):
-            raise ValueError("real CPU backends require schema version 2, 3 or 4")
-        if self.schema_version in (2, 3, 4):
+            raise ValueError("adaptive metadata requires schema version 5")
+        if (self.schema_version == 6) != config.observe_conditions:
+            raise ValueError("observed conditions require schema version 6 exclusively")
+        if config.model.runtime in ("pytorch", "onnxruntime") and self.schema_version not in (
+            2, 3, 4, 5, 6,
+        ):
+            raise ValueError("real CPU backends require schema version 2, 3, 4, 5 or 6")
+        if self.schema_version in (2, 3, 4, 5, 6):
             if any(
                 item is None
                 for item in (
-                    config.artifact,
+                    config.artifact if not (
+                        self.schema_version in (5, 6) and config.model.runtime == "mock"
+                    ) else True,
                     config.execution,
                     config.power,
                     config.workload.preprocessing,
@@ -125,12 +135,17 @@ class RunRecord:
                 or (config.workload.split is not None and manifest.split != config.workload.split)
             ):
                 raise ValueError("dataset selection/preprocessing differs from config")
-            validate_digest(config.model.weights_digest)
-            if config.workload.conditions:
+            if config.model.runtime != "mock":
+                validate_digest(config.model.weights_digest)
+            if config.workload.conditions and self.schema_version != 6:
                 raise ValueError("perturbations require a later phase")
-            if not self.timings.measured or not self.end_to_end_timings.measured:
+            if config.model.runtime != "mock" and (
+                not self.timings.measured or not self.end_to_end_timings.measured
+            ):
                 raise ValueError("real CPU runs require measured timing traces")
-            if not self.memory.measured or not self.memory.rss_bytes:
+            if config.model.runtime != "mock" and (
+                not self.memory.measured or not self.memory.rss_bytes
+            ):
                 raise ValueError("CPU records require sampled memory provenance")
             if (
                 self.quality_metric != "top1_accuracy"
@@ -177,6 +192,8 @@ class RunRecord:
                 config.model.precision != "fp32"
             ):
                 raise ValueError("transformed CPU runs require schema version 4")
+        if self.schema_version in (5, 6):
+            validate_adaptive(self)
         if config.baseline_id == self.run_id:
             raise ValueError("a run cannot be its own baseline")
         if config.model.runtime not in self.provenance.runtime_versions:

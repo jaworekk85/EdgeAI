@@ -18,8 +18,20 @@ The recommended order is **3A → review → 4 (CPU) → review → 5 (CPU) → 
 at any point; 3B does not need to wait for Phase 6. On 2026-10-13 the user accepted
 3A and authorized [Phase 4 CPU work](phase_4_usage.md). The subsequent INT8 recovery
 and continuation toward 5–6 were authorized with phase reviews, as recorded in
-[status](../STATUS.md). The recovery review remains pending; the sequence does
-not bypass architecture reviews or authorize new research experiments.
+[status](../STATUS.md). Current milestone reviews are tracked there; the sequence
+does not bypass architecture reviews or authorize new research experiments.
+
+On 2026-12-05 the user approved [CPU compression closure](phase_4_closure_plan.md)
+before Phase 5: reusable quality assessment and bounded validation of the existing
+methods, with mask-based pruning explicitly retained. Phase 3B has no target date
+while hardware is unavailable. The user subsequently reviewed the closure and
+requested Phases 5/6 and approved the [Phase 5 architecture](phase_5_plan.md).
+The [CPU implementation](phase_5_usage.md) was verified and accepted. The
+[Phase 6 architecture](phase_6_plan.md) was approved; the CPU image/signal scope
+is implemented and awaits milestone review. Synthetic resource-pressure scenarios
+and backend activation taps remain extensions beyond that image scope.
+FP32 CPU replay does not validate Jetson
+switching energy, hardware residency costs or compressed adaptive catalogs.
 
 CPU timings describe the CPU host. Image quality tests can be reused but must be
 rechecked after backend/precision/export changes. Simulated temperature, memory
