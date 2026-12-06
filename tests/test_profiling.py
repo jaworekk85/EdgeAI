@@ -80,6 +80,19 @@ class FakeSampler:
         )
 
 
+def test_timing_only_profile_keeps_energy_unavailable(config):
+    config = replace(config, execution=ExecutionSettings(), power=None)
+    clock, sampler = Clock(), FakeSampler()
+    runtime = FakeRuntime(clock)
+    result = profile_cpu(
+        runtime, config, lambda i: ([i], 0), clock=clock, pause=clock.advance,
+        sampler=sampler, materialize=lambda x: x, score=lambda x, y: 1,
+    )
+    assert result.power_trace is result.idle_power_trace is result.energy is None
+    assert result.timings.durations_s == pytest.approx((0.2,) * 3)
+    assert sampler.stopped and runtime.released
+
+
 def test_profiler_excludes_warmup_and_keeps_scopes_and_energy_aligned(config):
     config = replace(config, execution=ExecutionSettings(), power=PowerSettings())
     clock, sampler = Clock(), FakeSampler()

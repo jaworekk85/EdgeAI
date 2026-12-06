@@ -25,6 +25,8 @@ def _settings(record: RunRecord) -> dict[str, Any]:
         "runtime": record.config.model.runtime,
         "manifest": record.config.workload.manifest_sha256,
         "preprocessing": to_dict(record.config.workload.preprocessing),
+        "classification_transform": record.dataset_manifest.get("transform")
+        if record.schema_version == 7 else None,
         "execution": to_dict(record.config.execution),
         "quality_metric": record.quality_metric,
         "execution_kind": "adaptive" if record.config.adaptive is not None else "single",

@@ -66,8 +66,8 @@ class ResultStore:
             raise ValueError("unsupported report artifact name or content")
         if sum(len(value) for value in reports.values()) > 50 * 1024 * 1024:
             raise ValueError("report artifacts exceed size limit")
-        if record.schema_version in (2, 3, 4, 5, 6) and set(reports) != allowed_reports:
-            raise ValueError("schema version 2/3/4/5/6 requires complete reports before storage")
+        if record.schema_version in (2, 3, 4, 5, 6, 7) and set(reports) != allowed_reports:
+            raise ValueError("schema version 2/3/4/5/6/7 requires complete reports before storage")
         safe_name(record.config.experiment, "experiment")
         root = self._root(record.config.workload.privacy)
         private_root = (self.workspace / "private").resolve()
@@ -76,6 +76,8 @@ class ResultStore:
             sources.append(record.config.artifact.path)
         if record.dataset_manifest is not None:
             sources.extend(item["path"] for item in record.dataset_manifest["samples"])
+            if record.schema_version == 7:
+                sources.append(record.dataset_manifest["source_manifest_path"])
         if record.config.adaptive is not None:
             for binding in record.config.adaptive.catalog:
                 if binding.artifact is not None:
@@ -86,6 +88,8 @@ class ResultStore:
             sources.append(details.source_artifact.path)
             if details.calibration_manifest is not None:
                 sources.extend(sample.path for sample in details.calibration_manifest.samples)
+                if hasattr(details.calibration_manifest, "source_manifest_path"):
+                    sources.append(details.calibration_manifest.source_manifest_path)
             if details.kernel_evidence is not None:
                 sources.append(details.kernel_evidence.profile_path)
         if record.config.workload.privacy != "private" and any(
@@ -165,7 +169,7 @@ class ResultStore:
             or type(marker.get("schema_version")) is not int
             or marker
             not in [{"status": "complete", "schema_version": version}
-                    for version in (1, 2, 3, 4, 5, 6)]
+                    for version in (1, 2, 3, 4, 5, 6, 7)]
         ):
             raise ValueError("invalid completion marker")
         with (run / "metrics.json").open(encoding="utf-8") as stream:
@@ -177,6 +181,20 @@ class ResultStore:
         expected = self._root(record.config.workload.privacy)
         if not run.is_relative_to(expected):
             raise ValueError("stored privacy classification differs from its result tree")
+        if record.schema_version == 7 and record.config.workload.privacy != "private":
+            sources = [record.config.workload.source_id, record.config.artifact.path]
+            sources.extend(item["path"] for item in record.dataset_manifest["samples"])
+            details = record.config.model.compression.details
+            if details is not None:
+                sources.append(details.source_artifact.path)
+                sources.append(details.kernel_evidence.profile_path)
+                calibration = details.calibration_manifest
+                sources.extend(s.path for s in calibration.samples)
+                sources.append(calibration.source_manifest_path)
+            if any((self.workspace / source).resolve().is_relative_to(
+                (self.workspace / "private").resolve()
+            ) for source in sources):
+                raise ValueError("private classification data/artifact cannot be read as public")
         if record.config.adaptive is not None and record.config.workload.privacy != "private":
             sources = [record.config.workload.source_id]
             sources.extend(item["path"] for item in record.dataset_manifest["samples"])

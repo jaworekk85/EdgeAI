@@ -15,6 +15,7 @@ from edge_ai.compression.verification import (
     reserve_directory,
     verify_float_graphs,
 )
+from edge_ai.datasets.classification import ClassificationManifest
 from edge_ai.datasets.manifest import DatasetManifest
 from edge_ai.devices.profile import package_versions
 from edge_ai.utils.artifacts import ArtifactIdentity, sha256_file
@@ -161,8 +162,8 @@ def quantize_onnx(
     *,
     workspace: Path,
     verification_batches: tuple,
-    calibration: DatasetManifest | None = None,
-    evaluation: DatasetManifest | None = None,
+    calibration: DatasetManifest | ClassificationManifest | None = None,
+    evaluation: DatasetManifest | ClassificationManifest | None = None,
 ) -> tuple[ArtifactIdentity, CompressionSpec]:
     import numpy as np
     import onnx
@@ -188,8 +189,12 @@ def quantize_onnx(
         if calibration is None or evaluation is None or calibration.split != "train":
             raise ValueError("INT8 requires separate train calibration and evaluation manifests")
         # Check overlap before reserving a directory or fitting scales.
+        if type(calibration) is not type(evaluation):
+            raise ValueError("calibration and evaluation manifest types differ")
         calibration.require_disjoint(evaluation)
-        if calibration.preprocessing != evaluation.preprocessing:
+        if isinstance(calibration, DatasetManifest) and (
+            calibration.preprocessing != evaluation.preprocessing
+        ):
             raise ValueError("calibration and evaluation have different preprocessing")
         calibration.verify(workspace)
         evaluation.verify(workspace)

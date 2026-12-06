@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from edge_ai.datasets.classification import ClassificationManifest
 from edge_ai.datasets.manifest import DatasetManifest
 from edge_ai.utils.artifacts import ArtifactIdentity, validate_digest
 from edge_ai.utils.serialization import nonempty, positive, safe_name, validate_types
@@ -96,7 +97,7 @@ class CompressionDetails:
     zeros_after: int | None = None
     masked_elements: int | None = None
     skipped_tensors: tuple[str, ...] = ()
-    calibration_manifest: DatasetManifest | None = None
+    calibration_manifest: DatasetManifest | ClassificationManifest | None = None
     kernel_evidence: KernelEvidence | None = None
 
     def __post_init__(self) -> None:
@@ -159,10 +160,14 @@ class CompressionDetails:
         if self.recipe.method == "fp16" and self.kernel_evidence is not None:
             raise ValueError("FP16 PyTorch kernel internals are not verified by an ORT probe")
 
-    def validate_evaluation(self, evaluation: DatasetManifest) -> None:
+    def validate_evaluation(self, evaluation: DatasetManifest | ClassificationManifest) -> None:
         calibration = self.calibration_manifest
         if calibration is None:
             return
-        if calibration.preprocessing != evaluation.preprocessing:
+        if type(calibration) is not type(evaluation):
+            raise ValueError("calibration and evaluation manifest types differ")
+        if isinstance(calibration, DatasetManifest) and (
+            calibration.preprocessing != evaluation.preprocessing
+        ):
             raise ValueError("calibration and evaluation preprocessing differ")
         calibration.require_disjoint(evaluation)

@@ -124,6 +124,9 @@ def render_reports(records: list[RunRecord], *, allow_mismatch: bool = False) ->
     writer.writeheader()
     writer.writerows(flat_rows)
     title = "Pipeline validation; synthetic power/energy estimates are not device measurements"
+    generic = any(record.schema_version == 7 for record in records)
+    if generic:
+        title = "CPU classification baseline; power/energy unavailable"
     summary_columns = [
         "Variant",
         "Runtime",
@@ -154,6 +157,10 @@ def render_reports(records: list[RunRecord], *, allow_mismatch: bool = False) ->
         if average is None:
             average, energy_label = row["per_inference_estimate_j"], "estimate"
         power_label = "measured" if row["power_measured"] else "estimate"
+        if average is None:
+            energy_label = "unavailable"
+        if row["power_w"] is None:
+            power_label = "unavailable"
         values = [
             row["variant"],
             row["runtime"],
@@ -251,7 +258,7 @@ def render_reports(records: list[RunRecord], *, allow_mismatch: bool = False) ->
                 "rows": to_dict(rows),
                 "run_ids": [record.run_id for record in records],
                 "settings_mismatch": mismatch,
-                "purpose": "pipeline_validation",
+                "purpose": "cpu_classification_baseline" if generic else "pipeline_validation",
             },
             indent=2,
         ).encode(),
@@ -291,9 +298,15 @@ def render_reports(records: list[RunRecord], *, allow_mismatch: bool = False) ->
             axis.text(
                 0.5, 0.5, "No compatible available metrics", ha="center", transform=axis.transAxes
             )
-        axis.set_ylabel("top-1 accuracy (full ImageNet-1K output)")
+        axis.set_ylabel(
+            "top-1 accuracy (full classifier output)"
+            if any(r.schema_version == 7 for r in records)
+            else "top-1 accuracy (full ImageNet-1K output)"
+        )
         axis.set_ylim(0, 1.05)
-        axis.set_title("Pipeline validation — SYNTHETIC ENERGY, no measured energy savings")
+        axis.set_title(title if generic else (
+            "Pipeline validation — SYNTHETIC ENERGY, no measured energy savings"
+        ))
         if mismatch:
             figure.text(0.02, 0.01, "Settings mismatch: " + mismatch_text, fontsize=6, wrap=True)
         figure.tight_layout(rect=(0, 0.15 if mismatch else 0, 1, 1))
