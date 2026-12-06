@@ -1,0 +1,12 @@
+{
+  "seed": 7,
+  "epochs": 30,
+  "patience": 6,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "training_threads": 4,
+  "brightness_delta": 0.15,
+  "horizontal_flip": true,
+  "architecture": "parking_ds_cnn_wide_v1"
+}

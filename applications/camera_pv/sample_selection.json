@@ -1,0 +1,10 @@
+{
+  "camera": "UFPR05",
+  "slot_ids": [1, 2, 3],
+  "day_splits": {
+    "2013-02-22": "train",
+    "2013-03-19": "validation",
+    "2013-04-12": "test"
+  },
+  "max_frames_per_day": 5
+}

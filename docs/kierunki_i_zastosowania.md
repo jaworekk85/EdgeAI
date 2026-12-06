@@ -1,6 +1,6 @@
 # Laboratorium EdgeAI i kierunki zastosowań
 
-Kierunek z 4 grudnia, stan CPU z 5 grudnia 2026 r. **EdgeAI pozostaje ogólnym laboratorium do
+Kierunek z 4 grudnia, stan aplikacji z 6 grudnia 2026 r. **EdgeAI pozostaje ogólnym laboratorium do
 rozwijania i badania AI na urządzeniach o ograniczonych zasobach.** Wspólne
 narzędzia mają służyć konkretnym zastosowaniom oraz odtwarzalnym badaniom.
 NVIDIA Jetson Orin Nano Super pozostaje pierwszą docelową platformą sprzętową.
@@ -16,9 +16,8 @@ poszerzają warsztat sprzętowy.
   Zakresy CPU faz 4–6 są odebrane; ograniczenia opisuje [status](../STATUS.md).
 - **Co planujemy:** osobno wybrane prototypy aplikacji, pomiary na Jetsonie oraz
   małe projekty FPGA i sensorowego IoT.
-- **Co wybieramy dalej:** pierwszy scenariusz, dane i kryteria odbioru.
-  Parking jest propozycją pierwszego demonstratora, a zakres współpracy UAV
-  wymaga określenia zadania. Budżet i płytka FPGA pozostają otwarte.
+- **Co dalej:** odbiór [CNN FP32/INT8 i progów decyzji](../applications/camera_pv/README.md).
+  UAV wymaga określenia zadania. Budżet i płytka FPGA pozostają otwarte.
 
 [STATUS.md](../STATUS.md) wskazuje bieżący etap i przegląd. [Przewodnik możliwości](mozliwosci_i_eksperymenty.md)
 opisuje narzędzia CPU, a [specyfikacja](../EDGE_AI_AGENT_RESEARCH_SPEC.md) określa
@@ -43,13 +42,13 @@ Ogólny rdzeń pozostaje przydatny także dla przyszłych zadań spoza tej listy
 | Część | Odpowiedzialność | Stan |
 | --- | --- | --- |
 | Wspólny rdzeń `src/edge_ai/` | Modele, eksport, wykonanie, pomiary, jakość, pochodzenie danych i raporty | Działa na CPU, także adaptacja FP32 i warunki obrazu; sprzęt czeka na 3B |
-| `applications/<task>/` | Dane wejściowe zadania, logika aplikacji, zdarzenia i integracja z API | Proponowana lokalizacja przyszłych prototypów |
+| `applications/<task>/` | Dane wejściowe zadania, logika aplikacji, zdarzenia i integracja z API | Importer PKLot i mała CNN dla camera/PV; UAV czeka na wybór zadania |
 | `hardware/fpga/<design>/` i `hardware/mcu/<design>/` | HDL, firmware, symulacje i instrukcje budowania | Proponowane lokalizacje przyszłych projektów sprzętowych |
 | `experiments/` | Protokół badawczy, konfiguracje, porównania i odtwarzanie wyników | Istnieje przykład referencyjny; nowe badania wymagają wyboru |
 | `private/` lub prywatny pakiet | Dane, konfiguracje, adaptery i wyniki konkretnego partnera | Obowiązuje izolacja od publicznego repo |
 
-To plan granic odpowiedzialności; katalogi aplikacji i sprzętu powstaną wraz
-z pierwszą zatwierdzoną implementacją. Adaptery wykonania, eksportu i pomiarów
+Granice aplikacji opisuje [ich indeks](../applications/README.md). Katalogi sprzętu
+powstaną wraz z zatwierdzonym zakresem. Adaptery wykonania, eksportu i pomiarów
 sprzętowych rozwijamy w odpowiednich modułach rdzenia. Narzędzia Vivado, FINN,
 firmware i biblioteki urządzeń pozostają poza obowiązkowym środowiskiem Python.
 Na laptopie musi dać się sprawdzić logikę przez dane zapisane wcześniej,
@@ -226,9 +225,9 @@ wymaga pytania, przeglądu literatury i dowodów wykraczających poza demonstrat
 
 ## Proponowane kamienie milowe i decyzje
 
-1. **Wybrać jeden pierwszy scenariusz.** Parking jest kandydatem na demonstrator;
-   dostępne zadanie i dane od partnera mogą uzasadnić pierwszeństwo UAV.
-   Dla IoT alternatywą jest jedno zadanie na sygnale czujnika.
+1. **Pierwszy scenariusz wybrany: kamera parkingowa + PV.**
+   [Plan etapów](../applications/camera_pv/README.md) zaczyna się od danych i CPU.
+   UAV ma osobny katalog; jego zadanie pozostaje do określenia.
 2. **Przejrzeć architekturę i kryteria odbioru.** Ustalić dane, błędy istotne
    dla użytkownika, opóźnienie, aktualność i ograniczenia sprzętu. Zapisać
    skończony zakres pierwszego prototypu.
@@ -246,6 +245,6 @@ Tor nauki FPGA może otrzymać osobny mały zakres: symulacja → przegląd → 
 → przegląd → integracja z wybranym zadaniem. Nie wymaga ukończenia całej ścieżki
 Jetsona. Analogicznie sensorowy prototyp IoT można rozwijać niezależnie.
 
-Kolejną decyzją jest wybór konkretnego zakresu zastosowania lub badania. Ten plan
+Kolejną bramką jest odbiór klasyfikatora CPU przed symulatorem baterii/PV. Ten plan
 nie uruchamia zakupów, eksperymentów ani implementacji aplikacji. Zakresy CPU są
 odebrane; pomiary sprzętowe nadal wymagają fazy 3B.

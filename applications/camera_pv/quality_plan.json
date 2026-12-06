@@ -1,0 +1,23 @@
+{
+  "development_selection": "applications/camera_pv/quality_selection.json",
+  "fresh_selection": "applications/camera_pv/quality_holdout.json",
+  "training_config": "applications/camera_pv/quality_train_config.json",
+  "baseline_trained": "artifacts/camera_pv/20261206T142940945548Z_4ae64325cd/prepared.json",
+  "baseline_decision": "artifacts/camera_pv_decisions/20261206T143105242636Z_83b904a48c/decision.json",
+  "model_candidates": 1,
+  "threshold_rule": {
+    "max_error_among_predicted_free": 0.01,
+    "min_recall_free": 0.5,
+    "min_predicted_free": 50,
+    "minimum_threshold": 0.5
+  },
+  "fresh_day_rule": "latest two coherent dates unused by both prior datasets and technical sample; dates/counts only",
+  "quantization": {
+    "method": "int8",
+    "scope": "all",
+    "calibration_samples": 256,
+    "selection": "uniform chronological indices in train only, labels unused",
+    "max_accuracy_drop_pp": 1.0
+  },
+  "interpretation": "old box pipeline versus new masked expanded-data training is a combined change; FP32 versus INT8 uses identical inputs; no retuning after fresh evaluation"
+}

@@ -12,6 +12,7 @@ opisuje obecne narzędzia CPU i konkretne pomysły eksperymentów.
 | Task | Read |
 | --- | --- |
 | Understand the laboratory, application tracks and proposed architecture | [Direction and applications in Polish](kierunki_i_zastosowania.md) |
+| Import parking data or scope an application separately from the core | [Camera + PV and UAV](../applications/README.md) |
 | Install CPU dependencies, prepare models, run the reference | [CPU reference](cpu_reference.md) |
 | Use configs, mocks, records and comparisons from Python | [Core API](core_usage.md) |
 | Run longer CPU measurements or replay telemetry | [Sustained CPU and replay](phase_3a_usage.md) |

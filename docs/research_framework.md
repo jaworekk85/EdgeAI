@@ -57,9 +57,10 @@ selection do not belong inside the profiling loop.
   to registries, inheritance layers or generic pipeline frameworks.
 - Canonical pretrained checkpoint identity is separate from derived deployment
   artifact hashes. A runtime/precision change must retain its correct attribution.
-- Record schemas 1–6 remain readable; 2 adds real CPU provenance, 3 sustained runs,
+- Record schemas 1–7 remain readable; 2 adds real CPU provenance, 3 sustained runs,
   4 transformed-model evidence, 5 multi-model adaptive stages, 6 resolved conditions
-  and charged diagnostics. Never rewrite old
+  and charged diagnostics; 7 adds generic classification manifests and checked logits,
+  with power/energy unavailable. Never rewrite old
   runs or append reports to them.
 - Device observations are captured, never inferred from requested settings.
   Unknown values remain unavailable with reasons.
@@ -75,9 +76,26 @@ Current APIs and commands are in the [documentation index](README.md).
 
 The [2026-12-04 direction proposal](kierunki_i_zastosowania.md) keeps this shared
 core and adds separately scoped application tracks for UAV, PV cameras and IoT.
-Proposed future locations are `applications/<task>/` for task adapters and
-`hardware/fpga/<design>/` / `hardware/mcu/<design>/` for HDL and firmware.
-These directories and integrations are not implemented. Device-specific runtime,
+[Application directories](../applications/README.md) hold a camera/PV data importer
+and a UAV task placeholder. `camera_pv/pklot.py` prepares and verifies chronological
+PKLot crops; `fetch_sample.py` separately downloads a pinned, bounded smoke sample.
+`official_data.py` downloads/resumes the official archive, catalogs source anomalies
+and extracts selected complete days. App dataset manifest 2 preserves missing
+occupancy explicitly; 3 adds polygon-masked crops. These are separate from
+core RunRecord schemas 1–7.
+`model.py`, `train.py` and `benchmark.py` provide two fixed widths of a depthwise CNN,
+validation-only checkpoint selection and frozen CPU/ONNX evaluation. `improvement.py`
+freezes the protocol, audits validation errors, fits a validation-only decision threshold
+and assesses matched fresh-day runs without modifying inference records. `quality.py`
+adds separate checkpoint/threshold days, a fixed parameter budget, masked ROI and
+training-only INT8 scale calibration. Generic
+`datasets/classification.py` and `records/classification.py` keep schema 7 independent
+of applications; schema 7 supports FP32 and evidenced ONNX INT8. Compression accepts
+generic or legacy manifests, checks disjoint inputs and preserves kernel evidence.
+The existing CPU profiler also supports timing/RSS without power.
+Energy simulation and hardware integrations are not implemented.
+`hardware/fpga/<design>/` / `hardware/mcu/<design>/` remain proposed locations
+for HDL and firmware. Device-specific runtime,
 export and power adapters would remain in the corresponding core subsystems,
 with lazy imports and CPU/mock verification. Application APIs and UIs would
 consume domain events separately from immutable scientific run records.

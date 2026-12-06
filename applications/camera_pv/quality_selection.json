@@ -1,0 +1,40 @@
+{
+  "camera": "UFPR05",
+  "slot_ids": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "day_splits": {
+    "2013-02-22": "train",
+    "2013-02-23": "train",
+    "2013-02-24": "train",
+    "2013-02-26": "train",
+    "2013-02-28": "train",
+    "2013-03-01": "train",
+    "2013-03-02": "train",
+    "2013-03-03": "train",
+    "2013-03-05": "train",
+    "2013-03-06": "train",
+    "2013-03-09": "train",
+    "2013-03-10": "train",
+    "2013-03-11": "train",
+    "2013-03-12": "train",
+    "2013-03-13": "train",
+    "2013-03-14": "train",
+    "2013-03-15": "train",
+    "2013-03-16": "train",
+    "2013-03-18": "validation",
+    "2013-03-21": "validation",
+    "2013-04-08": "validation",
+    "2013-03-17": "calibration",
+    "2013-03-19": "calibration",
+    "2013-03-20": "calibration"
+  },
+  "max_frames_per_day": 154,
+  "unlabeled_policy": "preserve",
+  "purpose": "development_only",
+  "crop_mode": "polygon_mask"
+}

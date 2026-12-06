@@ -273,12 +273,13 @@ STATUS.md
 
 Do not create experiment folders named after collaborators or specific papers.
 
-Proposed future additions are `applications/<task>/` for public application
-adapters/demos and `hardware/fpga/<design>/` or `hardware/mcu/<design>/` for HDL,
-firmware and build instructions. These paths are architecture proposals, not
-existing APIs or a request to create empty scaffolding. Add them only with a
-reviewed implementation scope. Experiments continue to hold reproducible research
-protocols; partner integrations and results remain under `private/`.
+Public application adapters/demos belong in `applications/<task>/`; the
+[application index](applications/README.md) records implemented scopes.
+`hardware/fpga/<design>/` and `hardware/mcu/<design>/` remain proposed locations
+for HDL, firmware and build instructions, not existing APIs or a request to create
+empty scaffolding. Add implementations only with a reviewed scope. Experiments
+continue to hold reproducible research protocols; partner integrations and results
+remain under `private/`.
 
 ---
 

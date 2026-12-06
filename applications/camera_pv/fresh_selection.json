@@ -1,0 +1,12 @@
+{
+  "camera": "UFPR05",
+  "slot_ids": [1, 2, 3, 4, 5],
+  "day_splits": {
+    "2013-04-11": "test",
+    "2013-04-13": "test",
+    "2013-04-14": "test"
+  },
+  "max_frames_per_day": 143,
+  "unlabeled_policy": "preserve",
+  "purpose": "evaluation_only"
+}

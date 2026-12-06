@@ -3,12 +3,15 @@
 From the repository after installing `.[dev]`:
 
 ```sh
-python -m pytest tests -q
-python -m ruff check src tests scripts
+python -m pytest -q
+python -m ruff check src tests scripts applications
 ```
 
 Default tests use generated temporary fixtures and need no hardware. Optional
 CPU/export/image/memory/plot fixtures skip when their dependencies are absent.
+Discovery includes `tests/` and application tests. Run `python -m pytest tests -q`
+for the core alone; [camera/PV](../applications/camera_pv/README.md) tests use
+temporary images/XML and fake downloads, never the network or downloaded sample.
 Prepared public smoke is opt-in and downloads nothing:
 
 | Option | Preparation | Coverage |
@@ -30,6 +33,11 @@ attribution; CPU profiling/export/quality; compression/calibration evidence;
 analytic fake-clock cascades and cleanup; seeded transforms/schedules; input
 fingerprints and charged, label-free diagnostics. Historical record formats are
 checked without rewriting them.
+Generic classification checks letterbox/input identity, schema-7 logits/quality,
+unavailable energy and privacy guards. Camera/PV tests also cover binary error
+denominators, frozen training/export, validation-only threshold constraints and a
+matched fresh-day evaluation, including data leakage/checkpoint guards, polygon
+mask pixels, a parameter cap and generic INT8 calibration/kernel lineage; no network.
 
 Generated measured-schema fixtures are test data, not physical measurements.
 Directory-symlink tests skip when Windows denies creation. Future device tests

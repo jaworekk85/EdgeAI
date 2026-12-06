@@ -1,0 +1,190 @@
+{
+  "dataset": "PKLot-derived pipeline smoke; not a model-quality evaluation",
+  "original_source": "https://web.inf.ufpr.br/luizoliveira/research-interests/pklot/",
+  "license": "PKLot: CC BY 4.0; cite Almeida et al., Expert Systems with Applications, 2015",
+  "mirror": "https://github.com/zincalex/POLO-CV",
+  "mirror_commit": "1334d00b961423102f49e981065a57052b27e397",
+  "note": "Third-party selected frames/XML, including PNG re-encodings. Original archive byte identity and annotation correctness are not independently verified. Camera UFPR05; sparse samples from three days; weather unspecified.",
+  "files": [
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_06_25_00.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/frames/2013-02-22_06_25_00.png",
+      "git_blob_sha1": "187db43161035aa7e20d5bb26b1f4fda873d4c6d",
+      "bytes": 1323728
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_06_25_00.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/bounding_boxes/2013-02-22_06_25_00.xml",
+      "git_blob_sha1": "0f100b2385438c55631bb6ae070e7ab3136f9d50",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_06_55_00.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/frames/2013-02-22_06_55_00.png",
+      "git_blob_sha1": "d90fd399eacaeae4e2fa97888a4833385ad2cb38",
+      "bytes": 1298843
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_06_55_00.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/bounding_boxes/2013-02-22_06_55_00.xml",
+      "git_blob_sha1": "d4a7f5e12962dd65a601608f9e41448d5c4a847f",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_05_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/frames/2013-02-22_07_05_01.png",
+      "git_blob_sha1": "800b6b16a8133c702cc3a684772a996100cfd63b",
+      "bytes": 1304079
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_05_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/bounding_boxes/2013-02-22_07_05_01.xml",
+      "git_blob_sha1": "f7ef4553a4d8b7fa28fbe392bcd4b62c3ab0dac8",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_10_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/frames/2013-02-22_07_10_01.png",
+      "git_blob_sha1": "70017e1a96725712ff07cbf290691d751ddf345c",
+      "bytes": 1324042
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_10_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/bounding_boxes/2013-02-22_07_10_01.xml",
+      "git_blob_sha1": "5b0bde5f9f8e4a83985faeba0a13bbbd2c5687ba",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_15_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/frames/2013-02-22_07_15_01.png",
+      "git_blob_sha1": "df3d28778f63debf72b0a2699f5e7600e2f4bed2",
+      "bytes": 1324462
+    },
+    {
+      "path": "UFPR05/2013-02-22/2013-02-22_07_15_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence1/bounding_boxes/2013-02-22_07_15_01.xml",
+      "git_blob_sha1": "6628e2787f8d81b949866d64347fd25d43b91d0a",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_06_50_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/frames/2013-03-19_06_50_01.png",
+      "git_blob_sha1": "e602b10d536604a8c5a8f442cca47b48ca1150a3",
+      "bytes": 1169353
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_06_50_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/bounding_boxes/2013-03-19_06_50_01.xml",
+      "git_blob_sha1": "564082657407146d7fdc4f5cf28d96878d7b6171",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_06_55_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/frames/2013-03-19_06_55_01.png",
+      "git_blob_sha1": "a88ced77f1625dd542e3a6c17fbc985a16be4e7c",
+      "bytes": 1226015
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_06_55_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/bounding_boxes/2013-03-19_06_55_01.xml",
+      "git_blob_sha1": "5451a078a24efaa76f9ce98eea71eb72e1b8542e",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_05_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/frames/2013-03-19_07_05_01.png",
+      "git_blob_sha1": "47daa711b1ba149aeb0dcb78ad149706a0d2f962",
+      "bytes": 1204121
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_05_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/bounding_boxes/2013-03-19_07_05_01.xml",
+      "git_blob_sha1": "0e21650f7a5347fd6061ea082e6c74e9f8b4969d",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_10_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/frames/2013-03-19_07_10_01.png",
+      "git_blob_sha1": "50d4bd9ecf84616437b4b5fc5b060ee9def00d8c",
+      "bytes": 1195445
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_10_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/bounding_boxes/2013-03-19_07_10_01.xml",
+      "git_blob_sha1": "aeb51065b0700dcde0a58f63115aa2ce19ac5a6d",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_25_01.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/frames/2013-03-19_07_25_01.png",
+      "git_blob_sha1": "67d1f1cd89b26cfe5e06f815682c97c372055fc3",
+      "bytes": 1325387
+    },
+    {
+      "path": "UFPR05/2013-03-19/2013-03-19_07_25_01.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence3/bounding_boxes/2013-03-19_07_25_01.xml",
+      "git_blob_sha1": "9a4c5f698dc5004cbfe2899e59b85d94e3fbeee5",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_20_09.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/frames/2013-04-12_14_20_09.png",
+      "git_blob_sha1": "f9a4b7bd0fcb0ae85d6d54b591e75a42789a6b7f",
+      "bytes": 1384215
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_20_09.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/bounding_boxes/2013-04-12_14_20_09.xml",
+      "git_blob_sha1": "70b5534955939f3c788b32b33984856642ee1ee2",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_45_09.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/frames/2013-04-12_14_45_09.png",
+      "git_blob_sha1": "7ecb53d0e1e5d98343d0a4b9c1105786b2927cf2",
+      "bytes": 1416639
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_45_09.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/bounding_boxes/2013-04-12_14_45_09.xml",
+      "git_blob_sha1": "db8f01983b8eeb5caf7016868ef69d4dcb40ce25",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_50_09.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/frames/2013-04-12_14_50_09.png",
+      "git_blob_sha1": "19d5c67520a4c4ac938b9e7ce507979773a0aed3",
+      "bytes": 1413407
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_50_09.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/bounding_boxes/2013-04-12_14_50_09.xml",
+      "git_blob_sha1": "56a1500644bade9be685d6906706ff26f123f294",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_55_09.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/frames/2013-04-12_14_55_09.png",
+      "git_blob_sha1": "ce92878c61138f58303d93ef9c9bf495bbfff7c4",
+      "bytes": 1443090
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_14_55_09.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/bounding_boxes/2013-04-12_14_55_09.xml",
+      "git_blob_sha1": "56a1500644bade9be685d6906706ff26f123f294",
+      "bytes": 13429
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_15_00_09.png",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/frames/2013-04-12_15_00_09.png",
+      "git_blob_sha1": "df1ab59ef9a643ac6f93dd4c7c23b8e6d88d6955",
+      "bytes": 1412308
+    },
+    {
+      "path": "UFPR05/2013-04-12/2013-04-12_15_00_09.xml",
+      "url": "https://raw.githubusercontent.com/zincalex/POLO-CV/1334d00b961423102f49e981065a57052b27e397/ParkingLot_dataset/sequence5/bounding_boxes/2013-04-12_15_00_09.xml",
+      "git_blob_sha1": "2d6d5aacbc337cfbec2921177791261b26bb511f",
+      "bytes": 13429
+    }
+  ]
+}

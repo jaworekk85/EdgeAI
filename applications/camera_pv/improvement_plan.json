@@ -1,0 +1,17 @@
+{
+  "baseline_trained": "artifacts/camera_pv/20261206T134606557781Z_8ac32bacf2/prepared.json",
+  "development_data": "data/camera_pv/20261206T022532069252Z_c97697433d",
+  "training_config": "applications/camera_pv/wide_train_config.json",
+  "fresh_selection": "applications/camera_pv/fresh_selection.json",
+  "fresh_day_rule": "latest three coherent UFPR05 dates unused by the original subset or technical sample; selected from archive metadata only",
+  "model_candidates": 1,
+  "threshold_rule": {
+    "max_error_among_predicted_free": 0.01,
+    "min_recall_free": 0.5,
+    "min_predicted_free": 50,
+    "minimum_threshold": 0.5
+  },
+  "threshold_selection": "maximize validation recall_free subject to constraints; ties: lower error fraction then lower threshold; infeasible means no operating point",
+  "old_test_role": "development evidence; not the final improvement evaluation",
+  "final_comparison": "frozen tiny argmax, frozen wide argmax, wide with validation-only threshold, all on the same fresh days"
+}

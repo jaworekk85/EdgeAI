@@ -7,8 +7,9 @@ the first hardware target**.
 
 Application directions include UAV inspection/mapping, PV-powered smart cameras
 and parking occupancy, and sensor-based IoT. FPGA/Verilog and microcontroller
-experiments are additional hardware directions. These are planned tracks;
-application adapters, firmware and HDL are not implemented yet.
+experiments are additional hardware directions. Camera/PV has a PKLot importer
+and a small FP32/INT8 CPU occupancy classifier with masked ROI; camera alignment,
+live applications, firmware and HDL are future work.
 
 **Po co jest repo i co dalej:** [laboratorium EdgeAI i kierunki zastosowań](docs/kierunki_i_zastosowania.md)
 — po polsku, z rolą Jetsona, planem FPGA/IoT i pytaniami pod publikacje.
@@ -32,8 +33,8 @@ Activate with `.venv\Scripts\Activate.ps1` in PowerShell or
 
 ```sh
 python -m pip install -e ".[dev]"
-python -m pytest tests -q
-python -m ruff check src tests scripts
+python -m pytest -q
+python -m ruff check src tests scripts applications
 ```
 
 Model execution needs the optional dependencies documented in
@@ -44,6 +45,7 @@ Core imports do not load inference, hardware or YAML libraries.
 
 - [Laboratorium EdgeAI i kierunki zastosowań — po polsku](docs/kierunki_i_zastosowania.md).
 - [Możliwości repo i pomysły eksperymentów — po polsku](docs/mozliwosci_i_eksperymenty.md).
+- [Zastosowania: kamera + PV i UAV](applications/README.md) — importer parkingu i dalsze etapy.
 - [Code map and execution flow](docs/research_framework.md).
 - [Documentation by task](docs/README.md), including compression and diagnostics.
 - [Development decisions and verification history](docs/history.md).

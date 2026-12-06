@@ -23,7 +23,7 @@ Repository = "https://github.com/jaworekk85/EdgeAI"
 where = ["src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "applications"]
 markers = [
   "jetson: requires supported Jetson hardware and software; skip on other hosts",
   "reference: opt-in prepared public pretrained CPU smoke; no downloads during tests",
