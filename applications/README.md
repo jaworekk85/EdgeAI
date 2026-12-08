@@ -6,7 +6,7 @@ UAV czeka na wybór zadania.
 
 | Wątek | Cel | Stan |
 | --- | --- | --- |
-| [Kamera + PV](camera_pv/README.md) | Zajętość parkingu i aktualność informacji przy ograniczonej energii | CNN FP32/INT8 i progi do odbioru; korekcja ruchu kamery i PV jako przyszłe etapy |
+| [Kamera + PV](camera_pv/README.md) | Zajętość parkingu i aktualność informacji przy ograniczonej energii | PV/koszty/harmonogramy zakończone; bazowa CNN przechodzi cel ≤1% błędnych „wolne” na UFPR04 i świeżym PUCPR, nie na UFPR05; mocniejsza augmentacja/szerszy ROI nie poprawiły celu; do przeglądu |
 | [UAV](uav/README.md) | Percepcja i analiza danych z UAV | Miejsce na przyszły, osobno uzgodniony zakres |
 
 ## Granice

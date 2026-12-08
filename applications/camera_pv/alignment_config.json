@@ -1,0 +1,17 @@
+{
+  "seed": 7,
+  "features": 1500,
+  "ratio": 0.75,
+  "min_matches": 16,
+  "min_inliers": 12,
+  "min_inlier_fraction": 0.6,
+  "ransac_pixels": 2.5,
+  "max_median_error_pixels": 1.5,
+  "min_span_fraction": 0.25,
+  "max_angle_degrees": 3.0,
+  "max_scale_change": 0.02,
+  "max_corner_motion_pixels": 60.0,
+  "min_static_correlation": 0.55,
+  "min_static_overlap": 0.85,
+  "descriptor_margin_pixels": 16
+}

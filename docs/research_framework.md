@@ -88,12 +88,53 @@ validation-only checkpoint selection and frozen CPU/ONNX evaluation. `improvemen
 freezes the protocol, audits validation errors, fits a validation-only decision threshold
 and assesses matched fresh-day runs without modifying inference records. `quality.py`
 adds separate checkpoint/threshold days, a fixed parameter budget, masked ROI and
-training-only INT8 scale calibration. Generic
+training-only INT8 scale calibration.
+`usability.py` separately prepares wider context crops and an offline annotation
+form, with immutable human/provisional review imports. This is a visible-obstruction
+data pilot; it does not estimate vehicle fit or train an obstruction model.
+`usability_temporal.py` adds bounded same-training-day before/after inspection with
+actual timestamps, XML occupancy changes, unchanged context pixels and hashed sources.
+It does not register camera movement or turn observed parking into clearance labels.
+`alignment.py` separately provides static-mask ORB/similarity alignment, quality gates
+and valid-pixel rectification for existing ROI classification. `alignment_pilot.py`
+freezes development sources/config/code before synthetic motion and refusal checks.
+Physical camera translation/parallax and live integration remain unverified.
+`detector.py` and `detector_pilot.py` provide explicit pinned-weight acquisition,
+frozen full-frame SSDLite inspection, contour/box overlap and CPU timing/RSS.
+Overlap is not a physical-blockage label; no new training or detection metrics.
+That detector track is shelved. `energy_sim.py` adds pure estimated battery/PV
+accounting with fixed schedules and reserve/restart gating. `energy_replay.py`
+separates causal prediction delivery/source age from timestamp-only truth evaluation.
+`energy_pilot.py` freezes hypothetical budgets, data/model/threshold/code and writes
+scenario ledgers, unknown coverage and plots; no hardware power or night evidence.
+Generic
 `datasets/classification.py` and `records/classification.py` keep schema 7 independent
 of applications; schema 7 supports FP32 and evidenced ONNX INT8. Compression accepts
 generic or legacy manifests, checks disjoint inputs and preserves kernel evidence.
 The existing CPU profiler also supports timing/RSS without power.
-Energy simulation and hardware integrations are not implemented.
+`pvgis.py`, `energy_study.py` and `robustness_pilot.py` add pinned hourly modeled PV,
+cost sensitivity and fixed/SOC-only sampling studies. `annual_schedule_check.py`
+extends energy evaluation to the full year without annual perception claims.
+`generalization.py` evaluates the frozen classifier on metadata-selected new slots
+and UFPR04 views, without training or threshold fitting. The bounded repair uses
+`multiview_data.py` for frozen all-slot day splits/source identities and `multiview.py`
+for one unchanged CNN, worst-camera checkpoint selection, calibration-only shared
+threshold and matched per-camera test. These are application quality artifacts;
+no new inference-timing or energy claims. Hardware integrations and
+live adaptive sampling remain future work.
+`error_audit.py` reconstructs all frozen-threshold false-free cases and matched
+controls from stored predictions, verifying source labels and input fingerprints.
+Visual notes remain provisional; post-test diagnosis does not update ground truth
+or qualify those same cases as fresh evidence for a subsequent repair.
+`photometric.py` provides training-only seeded illumination with geometric coverage;
+`roi_inputs.py` keeps exact zero-margin inputs or expands the polygon, recording
+unlabeled/invalid targets. `roi_study.py` freezes two sequential candidates and
+calibration decisions before retrospective UFPR and untouched PUCPR transfer
+evaluation. Same RGB64 CNN; no new runtime, compression or energy claims.
+`coverage_audit.py` measures baseline train/validation coverage and error slices;
+`targeted_sampling.py` bounds reproducible group/class boosts without dropping
+unique training sources. `targeted_study.py` freezes extra train-day frames and
+new PUCPR dates, fits one original-ROI candidate and calibrates before evaluation.
 `hardware/fpga/<design>/` / `hardware/mcu/<design>/` remain proposed locations
 for HDL and firmware. Device-specific runtime,
 export and power adapters would remain in the corresponding core subsystems,

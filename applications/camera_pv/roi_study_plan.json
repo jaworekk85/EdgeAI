@@ -1,0 +1,26 @@
+{
+  "data": "artifacts/camera_pv_multiview_data/20261207T004415014952Z_a55edae051",
+  "baseline_trained": "artifacts/camera_pv_multiview/20261207T004443421185Z_49c705dc9a",
+  "baseline_decision": "artifacts/camera_pv_multiview_decision/20261207T005459486525Z_17c1ad8c68",
+  "baseline_assessment": "artifacts/camera_pv_multiview_assessment/20261207T005617998038Z_f37501fd91",
+  "variants": [{"name": "augmentation", "context_margin": 0.0}, {"name": "augmentation_context", "context_margin": 0.2}],
+  "photometric": {
+    "probability": 0.8,
+    "brightness": [0.65, 1.35],
+    "contrast": [0.7, 1.3],
+    "gamma": [0.7, 1.5],
+    "shadow_probability": 0.35,
+    "shadow_depth": [0.15, 0.5],
+    "shadow_softness": 0.15
+  },
+  "training": {
+    "seed": 7, "epochs": 30, "patience": 6, "batch_size": 128,
+    "learning_rate": 0.001, "weight_decay": 0.0001, "training_threads": 4,
+    "brightness_delta": 0.0, "horizontal_flip": true,
+    "architecture": "parking_ds_cnn_wide_v1", "checkpoint_rule": "balanced_accuracy",
+    "max_parameters": 20000
+  },
+  "threshold_rule": {"max_error_among_predicted_free": 0.01, "min_recall_free": 0.5, "min_predicted_free": 50, "minimum_threshold": 0.5},
+  "fresh": {"camera": "PUCPR", "days": 3, "frames_per_day": 12, "min_frames_in_day": 24},
+  "scope": "Two sequential fixed candidates/one seed each, A augmentation only, B same augmentation plus context. Same existing source day roles and labels; no relabeling after visual audit. Context scales the ground polygon by 1.4 around its bounding-box center and retains that enlarged mask, clipped to the source image, before the same RGB64 transform. A versus baseline changes training photometry; B versus A changes spatial preprocessing. Checkpoint rule unchanged: worst-camera balanced accuracy, then mean, then negative mean loss. One global threshold per candidate, calibration-only. Both candidates and thresholds complete before old diagnostic test and new PUCPR evaluation. PUCPR dates/frames chosen using metadata only before training; all annotated slots, never used to fit weights/thresholds. New parking/camera is a transfer evaluation, not another UFPR held-out-day test. No fallback threshold, additional candidates or post-test tuning. Quality-only, no inference timing, energy, hardware or INT8 claim."
+}

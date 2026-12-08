@@ -1,0 +1,28 @@
+{
+  "location_name": "Krakow city-centre reference, not a surveyed installation",
+  "pv_request": {
+    "lat": 50.0647,
+    "lon": 19.945,
+    "startyear": 2023,
+    "endyear": 2023,
+    "raddatabase": "PVGIS-SARAH3",
+    "pvcalculation": 1,
+    "peakpower": 1,
+    "pvtechchoice": "crystSi",
+    "mountingplace": "free",
+    "loss": 14,
+    "angle": 60,
+    "aspect": 0,
+    "usehorizon": 1,
+    "outputformat": "json"
+  },
+  "base_energy_plan": "applications/camera_pv/energy_plan.json",
+  "base_replay": "artifacts/camera_pv_energy/20261206T232616873347Z_96fd88af6b",
+  "cost_multipliers": [0.5, 1.0, 2.0, 5.0],
+  "fixed_intervals_s": [300, 600, 900],
+  "adaptive": {"high_fraction": 0.5, "low_fraction": 0.25, "intervals_s": [300, 600, 900]},
+  "replay_pv_start_hour": 0,
+  "replay_hours": 168,
+  "step_s": 300,
+  "interpretation": "Historical meteorology-based modeled PV, not measured output; one year, south-facing 60-degree test assumption, PVGIS system losses already included, no extra 65-percent derating. Battery/node parameters remain hypothetical. January PV and Brazilian parking frames are an explicitly crossed scenario on separate elapsed clocks, not co-located/co-temporal observations. No model or threshold tuning."
+}

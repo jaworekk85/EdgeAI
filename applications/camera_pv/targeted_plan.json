@@ -1,0 +1,20 @@
+{
+  "data": "artifacts/camera_pv_multiview_data/20261207T004415014952Z_a55edae051",
+  "baseline_trained": "artifacts/camera_pv_multiview/20261207T004443421185Z_49c705dc9a",
+  "baseline_decision": "artifacts/camera_pv_multiview_decision/20261207T005459486525Z_17c1ad8c68",
+  "baseline_assessment": "artifacts/camera_pv_multiview_assessment/20261207T005617998038Z_f37501fd91",
+  "coverage_audit": "artifacts/camera_pv_coverage/20261207T133254716492Z_d7c75c3f20",
+  "previous_transfer_protocol": "artifacts/camera_pv_roi_protocol/20261207T012534535971Z_176c0b8c52",
+  "previous_transfer_assessment": "artifacts/camera_pv_roi_assessment/20261207T015202396844Z_b7c15d44c8",
+  "sampling": {
+    "groups": {"UFPR05": [38, 39, 40], "UFPR04": [28]},
+    "target_share": 0.2,
+    "minimum_bucket_unique": 10,
+    "max_extra_repeats": 8,
+    "seed": 7
+  },
+  "supplement": {"frames_per_window_per_day": 3, "weather": "Sunny", "windows": ["early", "late"]},
+  "fresh": {"camera": "PUCPR", "days": 3, "frames_per_day": 12, "min_frames_in_day": 24},
+  "runtime": {"flush_denormal_during_training": true},
+  "scope": "One fixed seed-7 candidate with unchanged RGB64 masked CNN, original mild brightness augmentation and checkpoint/calibration rules. Add metadata-selected unused frame times on existing training days only, focused slots only. Keep every original and supplementary unique labeled example once per epoch, then boost focus groups to >=20% epoch mass with balanced group/class quotas. Priority for Sunny early/late or baseline argmax mistakes on TRAIN only; fall back to the full group/class when priority support cannot meet minimum diversity/repetition caps. Max 8 extra copies per unique training input. Focus groups are motivated by previously explored test failures and the coverage audit. Data supplementation and sampling change together, not isolated ablations. CPU training requests flush-denormal mode, records support, restores ordinary mode before export/calibration/evaluation; no speed or isolated-cause claim. No source-label correction, test-image mining, additional candidate or test-based retuning. Old UFPR is retrospective. New PUCPR dates exclude all three previously evaluated dates: fresh dates of a previously evaluated camera/parking, not an unseen domain. PUCPR bytes may be extracted/hashed before training, but its labels and pixels are not decoded until the checkpoint and threshold are complete. No hardware, INT8, latency, energy or deployment claim."
+}

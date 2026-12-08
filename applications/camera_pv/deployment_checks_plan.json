@@ -1,0 +1,14 @@
+{
+  "trained": "artifacts/camera_pv_mobilenet_expanded/20261207T204424837035Z_8c3d5c3570",
+  "decision": "artifacts/camera_pv_transfer_decision/20261207T211812157109Z_16f4d68f83",
+  "alignment_protocol": "artifacts/camera_pv_alignment_protocol/20261206T222906082750Z_75e879ad9a",
+  "pv_protocol": "artifacts/camera_pv_robustness_protocol/20261207T000414800147Z_9ef633d4df",
+  "budget_report": "artifacts/camera_pv_mobilenet_budget/20261207T184855991263Z_2b20516415/report.md",
+  "inference_estimate_j_per_slot": [0.01, 0.05, 0.2],
+  "whole_node_cost_factors": [1.0, 5.0],
+  "intervals_s": [60, 300, 900],
+  "battery_capacities_wh": [1.0, 3.0],
+  "panel_powers_w": [0.25, 1.0],
+  "hours": 168,
+  "scope": "Reviewed user request: existing MobileNet camera-motion development check and estimated PV/node sensitivity. Reuse all 15 frozen UFPR05 reference/anchor pairs, static masks, ten motion/control conditions and existing alignment limits without tuning. Native RGB96, ImageNet normalization and the selected FP32 model's frozen calibrated threshold. Retrospective/development diagnostics, not a new independent generalization test; retain actual source roles. Energy uses cached Krakow PVGIS 2023, the darkest contiguous 168-hour modeled-PV window and a separate zero-PV stress week. Hypothetical complete-node costs; vary inference cost and all node costs, use 60-second accounting, include photo/alignment/radio/sleep. No measured joules, CPU-time energy conversion, INT8 artifact, physical parallax, MCU compilation, retraining or automatic promotion. Stop after these checks for review."
+}

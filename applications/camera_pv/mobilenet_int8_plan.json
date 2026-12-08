@@ -1,0 +1,13 @@
+{
+  "trained": "artifacts/camera_pv_mobilenet_expanded/20261207T204424837035Z_8c3d5c3570",
+  "decision": "artifacts/camera_pv_transfer_decision/20261207T211812157109Z_16f4d68f83",
+  "assessment": "artifacts/camera_pv_transfer_assessment/20261207T214800745627Z_ebb0fd9d3b",
+  "recipe": {"id": "parking_mobilenet_int8", "method": "int8", "int8_scope": "all"},
+  "train_samples_per_camera_class": 48,
+  "verification_samples_per_camera": 16,
+  "timing_samples": 256,
+  "timing_repetitions": 3,
+  "timing_warmup": 20,
+  "seed": 7,
+  "scope": "One reviewed CPU post-training INT8 candidate, no retraining or recipe search. Existing generic QDQ S8S8/per-channel Conv/Gemm/MatMul MinMax quantizer with observed integer CPU kernel evidence. Scale fitting uses only selected TRAIN rows (48 per camera/class); validation inputs verify preprocessing and measure paired latency. The separate original calibration bank selects the INT8 free threshold before retrospective evaluation on the same 25365 already inspected test inputs. Report both the original FP32 cut and the recalibrated INT8 cut, plus argmax agreement. Exact RGB96 model-input hashes must survive PNG calibration adapter and paired evaluation. Report graph precision coverage; floating I/O/nonquantized operators remain explicit. No claim of all-integer MCU execution, target RAM fit, measured energy, fresh generalization or automatic replacement. Stop for review after the CPU assessment."
+}

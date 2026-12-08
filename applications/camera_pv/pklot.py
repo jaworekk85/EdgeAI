@@ -183,9 +183,12 @@ def contour_box(polygon: tuple[tuple[int, int], ...]) -> tuple[int, int, int, in
 
 
 def parse_annotation(
-    path: Path, camera: str, slot_ids: tuple[int, ...], *, allow_unlabeled: bool = False,
+    path: Path, camera: str, slot_ids: tuple[int, ...] | None, *, allow_unlabeled: bool = False,
 ):
-    """Use explicit occupancy and contours; never infer a missing label as vacant."""
+    """Read explicit labels/contours; slot_ids=None reads all slots in the XML.
+
+    Never infer a missing label as vacant.
+    """
     with path.open("rb") as stream:
         raw = stream.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024 or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
@@ -201,7 +204,7 @@ def parse_annotation(
             raise ValueError("duplicate slot ID in annotation")
         slots[slot] = space
     selected = {}
-    for slot in slot_ids:
+    for slot in sorted(slots) if slot_ids is None else slot_ids:
         if slot not in slots:
             raise ValueError(f"missing requested slot {slot}")
         space = slots[slot]
@@ -210,7 +213,8 @@ def parse_annotation(
             raise ValueError(f"missing/unknown occupancy for slot {slot}")
         polygon = tuple(
             (int(point.attrib["x"]), int(point.attrib["y"]))
-            for point in space.findall("contour/point")
+            for point in space.findall("contour/*")
+            if point.tag in ("point", "Point")
         )
         selected[slot] = (
             int(occupancy) if occupancy is not None else None, polygon, contour_box(polygon),

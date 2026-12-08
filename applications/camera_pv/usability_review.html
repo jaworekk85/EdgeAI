@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Przegląd widocznej blokady miejsca</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:1120px;margin:24px auto;padding:0 16px;background:#f4f6f7;color:#17212b}
+h1{font-size:1.55rem}p{line-height:1.5}button,input,textarea{font:inherit}button{padding:9px 13px;cursor:pointer}
+.toolbar,.choices{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:15px 0}
+.image{position:relative;max-width:900px;margin:auto;background:#18202a}.image img{width:100%;display:block}
+.image svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+polygon{fill:none;stroke:#00ffdc;stroke-width:3;vector-effect:non-scaling-stroke}
+.choices label{background:white;border:1px solid #aeb8bf;padding:12px;cursor:pointer}
+textarea{box-sizing:border-box;width:100%;min-height:75px;padding:10px}#message{color:#943100;min-height:24px}
+small{display:block;color:#465764}details{margin:16px 0}.notice{padding:12px;background:#fff2c8}
+</style>
+<h1>Przegląd: czy puste miejsce jest widocznie zablokowane?</h1>
+<p>Turkusowy kontur wskazuje oceniane miejsce. Oceniaj widoczną sytuację, nie przewiduj wymiarów auta ani wygody parkowania.</p>
+<details><summary>Definicje i ograniczenia etykiet</summary>
+<ul><li><b>Zajęte:</b> pojazd stoi na ocenianym miejscu.</li>
+<li><b>Puste, bez widocznej blokady:</b> brak widocznego wtargnięcia przeszkody. To nie jest gwarancja zmieszczenia auta ani otwarcia drzwi.</li>
+<li><b>Puste, częściowo zablokowane:</b> widoczne fizyczne wtargnięcie auta/przeszkody z otoczenia. Opisz dowód, np. położenie kół względem linii.</li>
+<li><b>Nieznane:</b> zasłonięte granice, niejasna perspektywa lub brak podstaw do oceny. Sam dach sąsiedniego auta nad konturem nie dowodzi blokady na ziemi.</li></ul>
+<p>Pełna klatka pomaga ocenić kontekst. Podzbiór służy analizie danych rozwojowych; nie jest nowym testem modelu.</p></details>
+<div class="toolbar"><label>Osoba oceniająca: <input id="reviewer" maxlength="200" autocomplete="off"></label>
+<button id="save">Pobierz etykiety JSON</button><label>Wznów z JSON: <input id="load" type="file" accept=".json,application/json"></label></div>
+<div class="toolbar"><button id="previous">← Poprzedni</button><span id="progress"></span><button id="next">Następny →</button>
+<label><input id="outline" type="checkbox" checked> Pokaż kontur</label></div>
+<p id="case"></p><p id="clipped" class="notice" hidden>Wycinek dochodzi do krawędzi obrazu. Sprawdź pełną klatkę; niewidoczne otoczenie może uniemożliwiać ocenę.</p>
+<div class="image"><img id="image" alt="Wycinek ocenianego miejsca z sąsiedztwem"><svg id="overlay"><polygon id="polygon"></polygon></svg></div>
+<details id="full"><summary>Pełna klatka</summary><div class="image"><img id="frame" alt="Pełna klatka parkingu"><svg id="frame-overlay"><polygon id="frame-polygon"></polygon></svg></div></details>
+<fieldset class="choices"><legend>Etykieta</legend>
+<label><input type="radio" name="label" value="occupied"> 1 — Zajęte</label>
+<label><input type="radio" name="label" value="empty_clear"> 2 — Puste, bez widocznej blokady</label>
+<label><input type="radio" name="label" value="empty_obstructed"> 3 — Puste, częściowo zablokowane</label>
+<label><input type="radio" name="label" value="unknown"> 4 — Nieznane</label>
+<label><input type="radio" name="label" value="pending"> Do oceny</label></fieldset>
+<label>Uzasadnienie (wymagane dla blokady i „nieznane”):<textarea id="note" maxlength="2000"></textarea></label>
+<small>Zmiany pozostają w tej karcie do pobrania JSON. Przed zamknięciem pobierz plik. Przegląd działa lokalnie i nie wysyła zdjęć ani etykiet.</small>
+<p id="message" role="status" aria-live="polite"></p>
+<script id="pilot-data" type="application/json">__PILOT_DATA__</script>
+<script>
+"use strict";
+const pilot=JSON.parse(document.getElementById("pilot-data").textContent);
+const allowed=["occupied","empty_clear","empty_obstructed","unknown","pending"];
+let index=0,labels=pilot.cases.map(c=>({id:c.id,label:"pending",note:""}));
+const $=id=>document.getElementById(id);
+function display(){
+ const c=pilot.cases[index],r=labels[index];
+ $("progress").textContent=`${index+1}/${labels.length}; oznaczone: ${labels.filter(x=>x.label!=="pending").length}`;
+ $("case").textContent=`${c.id} · ${c.weather}`;$("clipped").hidden=!c.clipped;
+ $("image").src=c.image;$("overlay").setAttribute("viewBox",`0 0 ${c.width} ${c.height}`);
+ $("polygon").setAttribute("points",c.points.map(p=>p.join(",")).join(" "));
+ $("frame").src=pilot.frames[c.frame];$("frame-overlay").setAttribute("viewBox",`0 0 ${c.image_size.join(" ")}`);
+ $("frame-polygon").setAttribute("points",c.frame_points.map(p=>p.join(",")).join(" "));
+ document.querySelectorAll('input[name="label"]').forEach(x=>x.checked=x.value===r.label);
+ $("note").value=r.note;$("previous").disabled=index===0;$("next").disabled=index===labels.length-1;
+}
+function changeLabel(value){labels[index].label=value;display();}
+document.querySelectorAll('input[name="label"]').forEach(x=>x.addEventListener("change",()=>changeLabel(x.value)));
+$("note").addEventListener("input",()=>labels[index].note=$("note").value);
+$("previous").onclick=()=>{index=Math.max(0,index-1);display();};
+$("next").onclick=()=>{index=Math.min(labels.length-1,index+1);display();};
+$("outline").onchange=()=>{for(const name of ["overlay","frame-overlay"])$(name).style.display=$("outline").checked?"":"none";};
+document.addEventListener("keydown",e=>{
+ if(["INPUT","TEXTAREA"].includes(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(/^[1-4]$/.test(e.key))changeLabel(allowed[Number(e.key)-1]);
+ if(e.key==="ArrowLeft")$("previous").click();if(e.key==="ArrowRight")$("next").click();
+});
+function validate(rows){
+ if(!Array.isArray(rows)||rows.length!==pilot.cases.length)throw Error("Nieprawidłowa liczba przypadków.");
+ const map=new Map();
+ for(const r of rows){
+  if(!r||typeof r.id!=="string"||map.has(r.id)||!allowed.includes(r.label)||typeof r.note!=="string"||r.note.length>2000)throw Error("Nieprawidłowa etykieta lub duplikat ID.");
+  if(["unknown","empty_obstructed"].includes(r.label)&&!r.note.trim())throw Error(`Dopisz uzasadnienie: ${r.id}`);
+  map.set(r.id,r);
+ }
+ return pilot.cases.map(c=>{if(!map.has(c.id))throw Error("Brak ID z tego pilota.");return map.get(c.id);});
+}
+$("save").onclick=()=>{
+ try{
+  if(!$("reviewer").value.trim())throw Error("Wpisz osobę oceniającą.");
+  const value={schema_version:1,pilot:pilot.pilot,reviewer:$("reviewer").value.trim(),review_kind:"human",labels:validate(labels),scope:pilot.scope};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)+"\n"],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="usability_review.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("message").textContent="Pobrano JSON. Import do repo zapisze nową wersję przeglądu.";
+ }catch(error){$("message").textContent=error.message;}
+};
+$("load").onchange=async()=>{
+ try{
+  const file=$("load").files[0];if(!file)return;if(file.size>2*1024*1024)throw Error("Plik przekracza 2 MiB.");
+  const value=JSON.parse(await file.text());
+  if(value.schema_version!==1||value.scope!==pilot.scope||value.review_kind!=="human"||value.pilot?.path!==pilot.pilot.path||value.pilot?.sha256!==pilot.pilot.sha256||typeof value.reviewer!=="string"||value.reviewer.length>200)throw Error("Przegląd pochodzi z innego pilota lub ma inny format.");
+  labels=validate(value.labels);$("reviewer").value=value.reviewer;display();$("message").textContent="Wczytano przegląd.";
+ }catch(error){$("message").textContent=error.message;}
+};
+display();
+</script>
+</html>

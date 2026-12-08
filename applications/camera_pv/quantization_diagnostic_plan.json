@@ -1,0 +1,12 @@
+{
+  "parent_protocol": "artifacts/camera_pv_qat_resume_protocol/20261208T012252628444Z_5485e1a10b",
+  "ptq_prepared": "artifacts/camera_pv_mobilenet_int8/20261207T230140883126Z_53513aad3a",
+  "qat_prepared": "artifacts/camera_pv_qat_resumed_training/20261208T012314673266Z_ed142e4abb",
+  "train_per_camera_class": 8,
+  "validation_top_activation_sites": 3,
+  "validation_top_parameter_groups": 1,
+  "max_activation_sites": 110,
+  "max_parameter_groups": 60,
+  "seed": 7,
+  "scope": "Bounded numerical diagnosis only. Use 176 uniform TRAIN probes from the original 1056 scale sources and the original 32 VAL export probes; verify exact source/input hashes. Compare frozen FP32/preprocessed, PTQ and QAT plus stored-constant-only and activation-only rounding controls. Measure activation grid clipping/error on FP32 intermediate values. Insert one original PTQ activation QDQ grid at a time into the original FP32 graph; separately round one Conv/Gemm constant group at a time using its stored PTQ integer weights/biases. These are isolated numerical interventions, not deployment candidates or a complete interaction attribution. Rank sites/groups by TRAIN mean cross-entropy increase, then lost-correct count, then name. Confirm the three highest-ranked activation sites and one parameter group, plus five baselines/controls, on the full existing 4895-row VAL bank. Retain generated model hashes and exact patch descriptors; retain ONNX files for confirmed controls. No test or threshold-calibration arrays, new scale fitting, model training, recipe search, operational threshold, deployment/energy claim or automatic promotion. Stop for review after diagnosis."
+}

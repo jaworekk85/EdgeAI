@@ -1,0 +1,21 @@
+{
+  "previous_protocol": "artifacts/camera_pv_normalized_protocol/20261207T181627408869Z_8515aba5e7",
+  "weights": "data/camera_pv_transfer_assets/weights",
+  "stages": ["mobilenet_existing", "mobilenet_expanded", "intermediate_expanded"],
+  "input_side": 96,
+  "seed": 7,
+  "batch_size": 128,
+  "training_threads": 4,
+  "brightness_delta": 0.15,
+  "weight_decay": 0.0001,
+  "head_epochs": 2,
+  "mobilenet_existing_epochs": 8,
+  "mobilenet_expanded_epochs": 8,
+  "intermediate_expanded_epochs": 30,
+  "patience": 4,
+  "head_lr": 0.001,
+  "finetune_lr": 0.0001,
+  "intermediate_lr": 0.001,
+  "student_gate": {"max_steps": 200, "check_every": 10, "min_accuracy": 1.0, "max_eval_loss": 0.1, "consecutive_checks": 2},
+  "scope": "Reviewed sequential batch: one MobileNetV3-Small pretrained-features/binary-head fit on the previous targeted source bank, then one continuation on added public parking data, then one normalized 30,914-parameter student trained supervised from scratch on that same expanded pool. RGB96 ImageNet normalization for all three; original ROI geometry and labels preserved. Source-bank positions/labels reused, input pixels differ from earlier RGB64 studies and are explicitly fingerprinted. New-source acquisition/splits freeze before decoding their test part. Common fresh transfer test stays unread until all three checkpoints/thresholds complete; old UFPR is retrospective. No test-based hyperparameter search, automatic replacement, MCU/energy or INT8 claim. Record progress at each authorized stage; the user authorized the entire three-stage batch."
+}

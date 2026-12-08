@@ -1,0 +1,36 @@
+{
+  "pilot": "artifacts/camera_pv_usability/20261206T212714322369Z_a0b0559099",
+  "trained": "artifacts/camera_pv/20261206T152817979451Z_fc36985da4/prepared.json",
+  "alignment_config": "applications/camera_pv/alignment_config.json",
+  "camera": "UFPR05",
+  "image_size": [1280, 720],
+  "static_polygons": [
+    [[62, 150], [126, 128], [269, 552], [211, 580], [157, 554]],
+    [[766, 624], [851, 590], [933, 618], [1100, 719], [750, 719]],
+    [[1235, 394], [1279, 414], [1279, 590], [1218, 513]]
+  ],
+  "selection": "one existing pilot anchor per training day; reference nearest 30 minutes earlier, or anchor if no earlier source frame",
+  "motions": [
+    {"name": "identity", "dx": 0, "dy": 0, "degrees": 0, "kind": "motion", "expected": "accept"},
+    {"name": "shift_right", "dx": 12, "dy": -8, "degrees": 0, "kind": "motion", "expected": "accept"},
+    {"name": "shift_left", "dx": -12, "dy": 8, "degrees": 0, "kind": "motion", "expected": "accept"},
+    {"name": "rotate_left", "dx": 0, "dy": 0, "degrees": 1.5, "kind": "motion", "expected": "accept"},
+    {"name": "rotate_right", "dx": 0, "dy": 0, "degrees": -1.5, "kind": "motion", "expected": "accept"},
+    {"name": "combined", "dx": 18, "dy": -12, "degrees": 2, "kind": "motion", "expected": "accept"},
+    {"name": "large_shift", "dx": 90, "dy": 60, "degrees": 0, "kind": "motion", "expected": "reject"},
+    {"name": "large_rotation", "dx": 0, "dy": 0, "degrees": 12, "kind": "motion", "expected": "reject"},
+    {"name": "blank", "dx": 0, "dy": 0, "degrees": 0, "kind": "blank", "expected": "reject"},
+    {"name": "static_occluded", "dx": 0, "dy": 0, "degrees": 0, "kind": "static_occluded", "expected": "reject"}
+  ],
+  "warmup": 1,
+  "repetitions": 3,
+  "opencv_threads": 1,
+  "ort_threads": 1,
+  "acceptance": {
+    "min_nominal_acceptance": 0.8,
+    "max_accepted_geometry_p95_pixels": 2.0,
+    "max_bad_accepts": 0,
+    "max_common_accuracy_drop_pp": 0.0
+  },
+  "scope": "development feasibility, no tuning on prior test days; no detector, training, physical camera validation or energy claim"
+}

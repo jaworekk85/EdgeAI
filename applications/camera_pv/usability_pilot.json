@@ -1,0 +1,6 @@
+{
+  "seed": 7,
+  "max_frames": 12,
+  "context_margin": 1.0,
+  "selection_rule": "train only; mixed occupancy; round-robin Rainy/Cloudy/Sunny; seeded order; at most one frame per day"
+}

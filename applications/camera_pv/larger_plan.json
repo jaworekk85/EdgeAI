@@ -1,0 +1,12 @@
+{
+  "data": "artifacts/camera_pv_multiview_data/20261207T004415014952Z_a55edae051",
+  "targeted_protocol": "artifacts/camera_pv_targeted_protocol/20261207T134815152144Z_38f683504b",
+  "targeted_sources": "artifacts/camera_pv_targeted_sources/20261207T134819462845Z_accfb42fd5",
+  "targeted_trial": "artifacts/camera_pv_targeted_trials/20261207T134815152144Z_38f683504b",
+  "architecture": "parking_ds_cnn_large_v1",
+  "max_parameters": 150000,
+  "input_side": 64,
+  "fresh_days": 3,
+  "frames_per_day": 12,
+  "scope": "One seed-7 FP32 candidate with wider/deeper depthwise-separable CNN, channels 64/128/256/256, 113922 parameters, RGB64 masked ROI. Reuse exactly the prior targeted unique pool, epoch bank, day roles, mild augmentation, optimizer, checkpoint and calibration rules; only architecture/cap change. Old UFPR and previous PUCPR results are exploratory context; final PUCPR dates exclude all six previously evaluated days and are selected using catalog metadata only. Decode fresh pixels/labels only after model and threshold completion. Report all outcomes without post-test retuning or automatic replacement. INT8, pruning, hardware and measured energy are follow-up phases, not part of this FP32 fit."
+}

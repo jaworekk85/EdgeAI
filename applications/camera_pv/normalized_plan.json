@@ -1,0 +1,8 @@
+{
+  "previous_protocol": "artifacts/camera_pv_larger_protocol/20261207T173301100370Z_8ebff562cc",
+  "fresh_sources": "artifacts/camera_pv_targeted_sources/20261207T173319250983Z_883bc21a42",
+  "training_audit": "artifacts/camera_pv_learning_audit/20261207T180917736608Z_d9b600c7e3",
+  "architecture": "parking_ds_cnn_normalized_v1",
+  "gate": {"max_steps": 200, "check_every": 10, "min_accuracy": 1.0, "max_eval_loss": 0.1, "consecutive_checks": 2},
+  "scope": "One reviewed repair of the failed larger CNN: same RGB64 masked ROI, channels 64/128/256/256 and source pool/epoch bank. Conv(no bias)-BatchNorm-ReLU, fan-in Kaiming normal Conv initialization, linear normal std 0.01, AdamW with decay 1e-4 on weights only (exclude biases/norm vectors). One 64-TRAIN-crop learnability fit (max 200 steps, fixed gate, evaluated in eval mode); discard its state and reset seed 7 before one full fit only if gate passes. No hyperparameter search. Preserve earlier day splits, augmentation, batch size, max epochs, checkpoint and calibration rules. Reuse prepared PUCPR days Sep13/Oct13/Nov10 2012, still uninspected because previous candidate failed; decode test only after training/calibration completion and a feasible threshold. Report all outcomes without post-test retuning. Several stabilization changes together, not causal ablations. MobileNet feasibility/counting only, no pretrained download or MobileNet fine-tune in this batch. INT8/pruning/hardware remain follow-up phases."
+}

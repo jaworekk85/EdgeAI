@@ -1,0 +1,23 @@
+{
+  "parent_protocol": "artifacts/camera_pv_mobilenet_int8_protocol/20261207T230022450953Z_edd0a59a31",
+  "initialization_inputs": "artifacts/camera_pv_mobilenet_int8_inputs/20261207T230040659972Z_2b69fee5b9",
+  "ptq_prepared": "artifacts/camera_pv_mobilenet_int8/20261207T230140883126Z_53513aad3a",
+  "ptq_assessment": "artifacts/camera_pv_mobilenet_int8_assessment/20261207T231053927242Z_488e027ae1",
+  "seed": 7,
+  "epochs": 6,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0001,
+  "batch_size": 128,
+  "warmup_batch_size": 32,
+  "brightness_delta": 0.15,
+  "training_threads": 4,
+  "timing_samples": 256,
+  "timing_repetitions": 3,
+  "timing_warmup": 20,
+  "scope": "One authorized six-epoch CPU QAT fine-tune of the selected MobileNet, using its verified PTQ graph. Float master weights start at dequantized PTQ weights; per-channel S8 weight grids, S8 activation grids and INT32 bias grids stay fixed throughout. Torch differentiable execution simulates the exact source QDQ nodes with 8-bit clipping STE and identity STE for rounded INT32 bias. Preserve original RGB96 normalization, 48000-entry TRAIN sampling, horizontal flips and brightness +/-15%. AdamW lr1e-5, matrix-only weight decay1e-4; checkpoint by unchanged worst-camera validation rule using actual exported ONNX. Export changes only integer initializers, no scale fitting or graph conversion. Initial export must preserve all original integer codes. Guard optimized/unfused export parity on 32 fixed VAL probes and record Torch simulation differences. Fit threshold on the original separate calibration bank only after selecting the exported model; final retrospective paired tests compare FP32, stored PTQ and QAT. Prior FX export attempts stopped before optimizer steps and are archived. No extra recipe, new generalization claim, MCU compilation, measured energy or automatic promotion. Stop for review. Recovery amendment: the original run completed two TRAIN epochs but stopped before epoch2 validation because its bit-exact optimized/unfused export guard was too strict. On 32 VAL probes only one logit differs by exactly one final output grid step, with all decisions equal. Resume epochs3-6 from the saved epoch2 integer model, reconstructing float masters and resetting AdamW moments; replay random draws to continue the original epoch3-6 input order and augmentation. This is a disclosed restart, not an uninterrupted six-epoch run. Preserve all original grids/operators. Guard exports with <=one output step and equal probe top1. Save full master/optimizer/RNG state before every export; a rejected export is ineligible for checkpoint selection but does not stop remaining authorized training. Reassess recovered epoch1/2 and select best eligible epoch1-6 by the unchanged validation rule. Published checkpoint contains exact dequantization of selected integer model; original master states retained separately for epochs3-6. Final calibration and paired retrospective evaluation unchanged.",
+  "fixed_grids": true,
+  "interrupted_protocol": "artifacts/camera_pv_qat_protocol/20261208T004703265780Z_af8e9580fe",
+  "interrupted_training": "artifacts/camera_pv_qat_training/20261208T004721919620Z_10b231a414",
+  "rounding_diagnostic": "artifacts/camera_pv_qat_epoch2_export_diagnostic/20261208T011740473241Z_2d5bd9b62c",
+  "remaining_epochs": 4
+}

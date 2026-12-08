@@ -1,0 +1,9 @@
+{
+  "seed": 7,
+  "max_frames": 18,
+  "context_margin": 1.0,
+  "all_annotation_slots": true,
+  "source_empty_only": true,
+  "max_cases": 120,
+  "selection_rule": "train only; mixed occupancy; round-robin Rainy/Cloudy/Sunny; seeded order; at most one frame per day"
+}

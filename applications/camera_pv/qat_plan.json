@@ -1,0 +1,19 @@
+{
+  "parent_protocol": "artifacts/camera_pv_mobilenet_int8_protocol/20261207T230022450953Z_edd0a59a31",
+  "initialization_inputs": "artifacts/camera_pv_mobilenet_int8_inputs/20261207T230040659972Z_2b69fee5b9",
+  "ptq_prepared": "artifacts/camera_pv_mobilenet_int8/20261207T230140883126Z_53513aad3a",
+  "ptq_assessment": "artifacts/camera_pv_mobilenet_int8_assessment/20261207T231053927242Z_488e027ae1",
+  "seed": 7,
+  "epochs": 6,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0001,
+  "batch_size": 128,
+  "warmup_batch_size": 32,
+  "brightness_delta": 0.15,
+  "training_threads": 4,
+  "timing_samples": 256,
+  "timing_repetitions": 3,
+  "timing_warmup": 20,
+  "scope": "One authorized six-epoch CPU QAT fine-tune of the selected MobileNet, using its verified PTQ graph. Float master weights start at dequantized PTQ weights; per-channel S8 weight grids, S8 activation grids and INT32 bias grids stay fixed throughout. Torch differentiable execution simulates the exact source QDQ nodes with 8-bit clipping STE and identity STE for rounded INT32 bias. Preserve original RGB96 normalization, 48000-entry TRAIN sampling, horizontal flips and brightness +/-15%. AdamW lr1e-5, matrix-only weight decay1e-4; checkpoint by unchanged worst-camera validation rule using actual exported ONNX. Export changes only integer initializers, no scale fitting or graph conversion. Initial export must preserve all original integer codes. Guard optimized/unfused export parity on 32 fixed VAL probes and record Torch simulation differences. Fit threshold on the original separate calibration bank only after selecting the exported model; final retrospective paired tests compare FP32, stored PTQ and QAT. Prior FX export attempts stopped before optimizer steps and are archived. No extra recipe, new generalization claim, MCU compilation, measured energy or automatic promotion. Stop for review.",
+  "fixed_grids": true
+}

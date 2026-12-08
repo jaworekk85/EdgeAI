@@ -1,0 +1,40 @@
+{
+  "source_manifest": "data/camera_pv/20261206T151249007676Z_29757f4db6/manifest.json",
+  "trained": "artifacts/camera_pv/20261206T152817979451Z_fc36985da4/prepared.json",
+  "decision": "artifacts/camera_pv_quality_decision/20261206T153305842007Z_b8d008189b",
+  "start": "2013-02-22T00:00:00",
+  "days": 7,
+  "battery_capacities_wh": [1.0, 3.0],
+  "panel_powers_w": [0.25, 1.0],
+  "battery": {
+    "initial_fraction": 0.8,
+    "reserve_fraction": 0.1,
+    "restart_fraction": 0.2,
+    "charge_efficiency": 0.9,
+    "discharge_efficiency": 0.9
+  },
+  "node": {
+    "sleep_w": 0.005,
+    "off_w": 0.0001,
+    "wake_j": 0.2,
+    "capture_j": 0.4,
+    "alignment_j": 0.7,
+    "inference_per_slot_j": 0.02,
+    "radio_j": 0.6,
+    "slots": 5,
+    "assumption_basis": "illustrative hypothetical node budget; no measured hardware energy, no CPU-time conversion"
+  },
+  "schedule": {
+    "interval_s": 300,
+    "step_s": 60,
+    "max_source_age_s": 300,
+    "status_ttl_s": 900
+  },
+  "pv_efficiency": 0.65,
+  "profiles": [
+    {"name": "nominal", "sunrise_hour": 6.0, "sunset_hour": 18.0, "daily_factors": [1, 1, 1, 1, 1, 1, 1]},
+    {"name": "weak_short_day", "sunrise_hour": 8.0, "sunset_hour": 16.0, "daily_factors": [0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08]},
+    {"name": "three_dark_days", "sunrise_hour": 6.0, "sunset_hour": 18.0, "daily_factors": [1, 1, 0, 0, 0, 1, 1]}
+  ],
+  "interpretation": "development replay, train dates only; hypothetical PV/battery/node scenarios independent of image weather; no training, tuning, detector, live hardware or adaptive schedule"
+}

@@ -1,0 +1,11 @@
+{
+  "trained": "artifacts/camera_pv/20261206T152817979451Z_fc36985da4/prepared.json",
+  "decision": "artifacts/camera_pv_quality_decision/20261206T153305842007Z_b8d008189b",
+  "holdout_manifest": "data/camera_pv/20261206T153440568379Z_752cec2f2a/manifest.json",
+  "same_view_frames_per_day": 20,
+  "new_camera": "UFPR04",
+  "new_view_frames_per_day": 12,
+  "new_view_days": 2,
+  "selection_rule": "UFPR05: uniform chronological frames on the existing two test days; old slots 1-5 versus previously unused slots 6-40. UFPR04: one-third and two-thirds of coherent dates with >=12 Sunny frames, then uniformly spaced Sunny frames. Metadata only, before inference.",
+  "interpretation": "Frozen existing FP32 CNN and conservative decision threshold; no training or threshold tuning. UFPR05 new slots share previously evaluated test frames (spatial generalization, not a fresh independent test). UFPR04 is an unseen view of the same physical parking, not a second parking. Dates/scene geometry still differ; no causal claim isolating camera angle."
+}

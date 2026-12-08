@@ -1,0 +1,34 @@
+{
+  "audit": "artifacts/camera_pv_retraining_audit/20261207T002803079117Z_1e160f38f7",
+  "baseline": "artifacts/camera_pv/20261206T152817979451Z_fc36985da4/prepared.json",
+  "baseline_decision": "artifacts/camera_pv_quality_decision/20261206T153305842007Z_b8d008189b",
+  "test_days_per_camera": 6,
+  "validation_days_per_camera": 3,
+  "calibration_days_per_camera": 3,
+  "min_frames_in_day": 24,
+  "frames_per_train_day": 12,
+  "frames_per_other_day": 24,
+  "training": {
+    "seed": 7,
+    "epochs": 30,
+    "patience": 6,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "training_threads": 4,
+    "brightness_delta": 0.15,
+    "horizontal_flip": true,
+    "architecture": "parking_ds_cnn_wide_v1",
+    "checkpoint_rule": "balanced_accuracy",
+    "max_parameters": 20000
+  },
+  "checkpoint_selection": "maximize minimum per-camera validation balanced accuracy, then mean balanced accuracy, then negative mean loss; no test or threshold-calibration data",
+  "threshold_rule": {
+    "max_error_among_predicted_free": 0.01,
+    "min_recall_free": 0.5,
+    "min_predicted_free": 50,
+    "minimum_threshold": 0.5
+  },
+  "selection_rule": "metadata only, uniformly spaced chronological dates and frames. UFPR05 test pool excludes all baseline train/checkpoint/calibration dates; already studied days are retrospective. UFPR04 test pool excludes the two previously audited dates; new test dates are not inspected before the final assessment. All remaining dates split into validation, calibration, train, in that order. Use every annotated slot.",
+  "interpretation": "One model/candidate/seed, unchanged architecture and RGB64 polygon-mask preprocessing. Mixed data and worst-camera checkpoint selection form a combined change. One global threshold must meet empirical constraints on both calibration cameras. No fallback threshold or second training if the final test fails. UFPR05 is a retrospective held-out-day comparison; UFPR04 test dates are new. No unseen physical parking or night/energy claim."
+}

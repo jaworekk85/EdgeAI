@@ -1,0 +1,17 @@
+{
+  "shortlist": "artifacts/camera_pv_usability_shortlist/20261206T213124007428Z_fc1ef3c098",
+  "architecture": "ssdlite320_mobilenet_v3_large",
+  "weights": "COCO_V1",
+  "input_size": [320, 320],
+  "spec": {
+    "seed": 7,
+    "score_threshold": 0.35,
+    "nms_threshold": 0.55,
+    "slot_overlap_threshold": 0.05,
+    "threads": 1,
+    "warmup": 2,
+    "repetitions": 5,
+    "rss_interval_s": 0.01
+  },
+  "scope": "six fixed train-day cases, full frames deduplicated; visual feasibility only, no training, mAP, obstruction ground truth, energy or PV experiment"
+}

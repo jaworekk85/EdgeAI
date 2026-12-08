@@ -26,18 +26,24 @@ class ImageTransform:
             positive(value, "normalization std")
 
     def apply(self, path: Path):
-        import numpy as np
         from PIL import Image
 
         with Image.open(path) as source:
-            image = source.convert("RGB")
-            height, width = self.size
-            scale = min(width / image.width, height / image.height)
-            resized = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
-            image = image.resize(resized, resample=Image.Resampling.BILINEAR)
-            canvas = Image.new("RGB", (width, height), (0, 0, 0))
-            canvas.paste(image, ((width - resized[0]) // 2, (height - resized[1]) // 2))
-            pixels = np.asarray(canvas, dtype=np.float32) / np.float32(255)
+            return self.apply_image(source)
+
+    def apply_image(self, source):
+        """The same preprocessing for an in-memory image, including a rectified ROI."""
+        import numpy as np
+        from PIL import Image
+
+        image = source.convert("RGB")
+        height, width = self.size
+        scale = min(width / image.width, height / image.height)
+        resized = (max(1, round(image.width * scale)), max(1, round(image.height * scale)))
+        image = image.resize(resized, resample=Image.Resampling.BILINEAR)
+        canvas = Image.new("RGB", (width, height), (0, 0, 0))
+        canvas.paste(image, ((width - resized[0]) // 2, (height - resized[1]) // 2))
+        pixels = np.asarray(canvas, dtype=np.float32) / np.float32(255)
         pixels = (pixels - np.asarray(self.mean, dtype=np.float32)) / np.asarray(
             self.std, dtype=np.float32,
         )
