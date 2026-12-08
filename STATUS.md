@@ -25,7 +25,7 @@ comparison and privacy checks: **47 passed, 2 skips**. Existing schema-2/3/4/5
 records and compression evidence remained readable. Lint and documentation links
 passed. Pilot protocols and local evidence paths are in [history](docs/history.md).
 
-2026-12-08 last full regression including applications: **483 passed, 8 skips**
+2026-12-08 last full regression including applications: **488 passed, 8 skips**
 (five opt-in prepared smokes, two Windows symlink tests and one opt-in browser test).
 Installed Edge headless annotation export/resume test: **1 passed**. Follow-up prepared
 ordinary/sustained/compression smoke: **3 passed**; existing schemas 2–6 read successfully.
@@ -44,6 +44,25 @@ cost scaling, ordered/private immutable studies and metadata-only new-view selec
 
 ## Limits and next work
 
+2026-12-08 user authorized commits/push and one mixed-precision follow-up.
+Previous accepted work committed/pushed as `6b5a284`. Follow-up complete:
+[plan](applications/camera_pv/mixed_precision_plan.json), protocol
+`artifacts/camera_pv_mixed_precision_protocol/20261208T135631215731Z_8d7541ed07`.
+Protect getitem/hardswish/getitem_9 (preceding TRAIN-only ranking): all upstream
+Conv weights/operations remain FP32 (6 Conv, 2240 matrix elements); remaining
+910920 elements use S8S8/per-channel MinMax QDQ. Same 1056 TRAIN scale images,
+32 VAL probes; no retraining. ONNX 1171937 B; observed 24 QLinearConv + 1 QGemm
+per probe. Separate calibration found no common cut; CNR01/07 fail even individually.
+Same 25365 retrospective inputs: UFPR04 98.31%, UFPR05 95.45%, PUCPR 92.31%,
+CNR pooled 98.43%. Better than QAT on CNR/PUCPR/UFPR04, worse on UFPR05;
+still worse than FP32. New paired CPU mean FP32/mixed 0.691/2.086 ms, median
+0.654/2.035 ms (768 observations/model); old QAT timing is not paired with this run.
+Review: `artifacts/camera_pv_mixed_precision_review/20261208T140003593628Z_1eeb6473c8/report.md`.
+Calibration diagnosis: `artifacts/camera_pv_mixed_calibration_diagnostic/20261208T135930885927Z_2420fe275d/report.json`.
+Five focused tests, full regression 488 passed / 8 skipped; prefix/source/role and
+completion guards verified. Candidate not promoted; FP32 remains the reference.
+Stop for review after this single candidate; no MCU compilation or energy claim.
+
 2026-12-08 quantization-loss diagnosis complete after user review of QAT.
 [Plan](applications/camera_pv/quantization_diagnostic_plan.json),
 protocol `artifacts/camera_pv_quantization_diagnostic_protocol/20261208T125127941138Z_98d5cf2f80`.
@@ -58,10 +77,9 @@ This isolates severe precision loss without out-of-range clipping there; effects
 interact and are not additive. Controls are not deployment candidates.
 Report: `artifacts/camera_pv_quantization_diagnostic/20261208T125151017782Z_b419e44c85/report.md`.
 Six focused tests, full regression 483 passed / 8 skipped. No threshold-calibration
-or test arrays, scale fitting or retraining. Stop for review; proposed next scope:
-one mixed-precision CPU candidate protecting the critical initial activations,
-then calibration/quality assessment; MCU support and all-integer alternatives need
-separate validation. Parking-specific adaptation remains future design context,
+or test arrays, scale fitting or retraining. User reviewed the diagnosis and
+authorized the mixed-precision candidate recorded above. MCU support and
+all-integer alternatives need separate validation. Parking-specific adaptation remains future design context,
 not an experiment or data-collection authorization.
 
 2026-12-08 MobileNet fixed-grid QAT complete; **not accepted as a replacement**.

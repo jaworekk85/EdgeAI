@@ -18,6 +18,10 @@ Kontynuacja QAT odzyskała część jakości przy tym samym rozmiarze pliku, ale
 nie spełnia kryterium błędnych „wolne”; średnio CPU 5,041 ms wobec FP32 1,550 ms.
 Szczegóły w [README](README.md#plan-rozwoju). Skale i operatory pozostały z PTQ;
 nie potwierdzono kompilacji, pamięci roboczej ani poboru energii na MCU.
+Kolejny wariant chroni 2240 wag w początkowych Conv jako FP32, pozostawiając
+910 920 wag INT8; ONNX 1 171 937 B. Poprawia część widoków, ale nadal nie spełnia
+progu błędnych „wolne”. To artefakt CPU; zgodność takiego początku z runtime MCU
+i jego rzeczywisty koszt pamięci/energii pozostają niesprawdzone.
 Zakładamy kilka znanych ROI, analizowanych kolejno, zdjęcie co 1–5 minut i wysyłkę
 statusów. Całodobowa obserwacja, LTE w każdym węźle i strumieniowanie obrazu
 wymagają innego budżetu. Podane zakresy modeli są oceną projektową, nie limitami

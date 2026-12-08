@@ -1,0 +1,14 @@
+{
+  "parent_protocol": "artifacts/camera_pv_mobilenet_int8_protocol/20261207T230022450953Z_edd0a59a31",
+  "ptq_prepared": "artifacts/camera_pv_mobilenet_int8/20261207T230140883126Z_53513aad3a",
+  "initialization_inputs": "artifacts/camera_pv_mobilenet_int8_inputs/20261207T230040659972Z_2b69fee5b9",
+  "diagnostic": "artifacts/camera_pv_quantization_diagnostic/20261208T125151017782Z_b419e44c85",
+  "ptq_assessment": "artifacts/camera_pv_mobilenet_int8_assessment/20261207T231053927242Z_488e027ae1",
+  "qat_assessment": "artifacts/camera_pv_mobilenet_int8_assessment/20261208T021735743810Z_39126b50da",
+  "protect_activations": ["getitem", "hardswish", "getitem_9"],
+  "timing_samples": 256,
+  "timing_repetitions": 3,
+  "timing_warmup": 20,
+  "seed": 7,
+  "scope": "One authorized mixed-precision CPU candidate, no retraining or recipe search. Start at the original selected FP32 MobileNet. Protect the three activation sites ranked highest solely on the preceding TRAIN diagnosis: getitem, hardswish, getitem_9. Leave every upstream Conv in FP32, including the expansion Conv producing getitem_9; quantize remaining Conv/Gemm/MatMul with the original S8S8/per-channel MinMax QDQ recipe. Fit fresh scales only on the same 1056 TRAIN images; verify protected Conv constants/inputs and absence of QDQ on protected boundaries. Observe integer CPU kernels, disclose FP32 prefix and fallback operators. Select the operating threshold only on the original separate calibration bank, then compare on the same 25365 retrospective test inputs. Paired FP32/mixed CPU timing only; old PTQ/QAT quality comparisons require identical ordered input fingerprints. No new architecture, new data, test tuning, further candidates, MCU compilation, measured energy, automatic promotion or local-parking adaptation. Stop for review after this candidate."
+}

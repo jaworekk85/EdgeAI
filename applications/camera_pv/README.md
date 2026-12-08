@@ -164,9 +164,25 @@ po zaokrągleniu jest duży. Efekty między warstwami nie sumują się liniowo.
 To kontrole numeryczne, nie modele do wdrożenia; bez testu końcowego, progów,
 uczenia i nowych skal. Raport:
 `artifacts/camera_pv_quantization_diagnostic/20261208T125151017782Z_b419e44c85/report.md`.
-Propozycja do następnego odbioru: jeden wariant CPU z precyzyjniejszym początkiem
-i pozostałymi warstwami INT8, potem pełna ocena. Zgodność z MCU pozostaje osobna.
+Użytkownik przyjął diagnozę; próbę wariantu mieszanego opisano poniżej.
 Regresja: 483 passed / 8 skipped, lint OK.
+
+2026-12-08: [wariant mieszany](mixed_precision_plan.json) zakończony. Trzy wrażliwe
+miejsca chroni FP32 w sześciu początkowych Conv: 2240 wag macierzy; pozostałe
+910 920 zapisano INT8. Bez douczania, te same 1056 zdjęć TRAIN do nowych skal.
+Plik 1 171 937 B; profil CPU potwierdza 24 QLinearConv i 1 QGemm na wejście,
+przy zachowanym początku FP32 i pozostałych operatorach zmiennoprzecinkowych.
+Dokładność na tych samych 25 365 wycinkach: UFPR04 98,31%, UFPR05 95,45%,
+PUCPR 92,31%, CNR 98,43%. Względem QAT poprawa na CNR/PUCPR/UFPR04, spadek
+na UFPR05; FP32 nadal lepszy. **Kalibracja nie znalazła wspólnego progu**;
+CNR01/07 nie spełniają ograniczeń nawet osobno. Indywidualne progi pozostałych
+kamer to diagnostyka, nie przyjęta polityka. Model nie zastępuje FP32.
+Nowy pomiar jednego rdzenia/wątku, FP32/mixed: średnie 0,691/2,086 ms,
+mediany 0,654/2,035 ms, 768 obserwacji/model. Dawne czasy QAT nie są pomiarem
+porównawczym z tej sesji. Bez kompilacji MCU i pomiaru energii.
+Raport: `artifacts/camera_pv_mixed_precision_review/20261208T140003593628Z_1eeb6473c8/report.md`.
+Regresja: 488 passed / 8 skipped, lint OK. Jedna próba zakończona; dalsza recepta
+wymaga kolejnego odbioru.
 
 Późniejszy kierunek: adaptacja modelu ogólnego do konkretnego parkingu na zdjęciach
 ze sprawdzonymi etykietami; podział po dniach, domieszka wcześniejszych danych,

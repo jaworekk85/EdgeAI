@@ -103,3 +103,7 @@ selects the checkpoint before separate calibration and retrospective evaluation.
 Quantization diagnosis checks isolated activation/constant rounding against
 independent arithmetic, signed zero points, output aliases and repeated node names,
 shared-constant refusal, probe role/pixel identity and TRAIN-only ranking.
+
+Mixed-precision checks run actual static quantization of a small Conv graph,
+verify a protected FP32 prefix and INT8 remaining weights, reject modified prefix
+constants/boundaries, prevent source/output overwrite and enforce TRAIN scale roles.
