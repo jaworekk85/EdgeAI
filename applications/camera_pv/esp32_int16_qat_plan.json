@@ -1,0 +1,15 @@
+{
+  "source_protocol": "artifacts/camera_pv_esp32_int16_protocol/20261209T112200110598Z_463ca9de8b",
+  "source_study": "artifacts/camera_pv_esp32_int16/20261209T112212016052Z_c0e387c598",
+  "source_validation": "artifacts/camera_pv_esp32_int16_qat_incident/20261209T114551479305Z_d70b8c4890/source_validation.json",
+  "epochs": 2,
+  "learning_rate": 0.000005,
+  "weight_decay": 0.0001,
+  "gradient_accumulation": 64,
+  "brightness_delta": 0.15,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "One short supervised full-INT16 QAT continuation from the completed native model, not a new quantization or precision search. Retain all53 weighted operations and activations at native INT16 with the same pinned vendor high-precision CPU reference, scales, offsets, rounding and repaired40-bit bias ranges. Train exactly2 epochs on the same2398 original-role TRAIN inputs only, batch1 with64-example accumulation, lr5e-6, existing seeded brightness augmentation. Before training, verify source VAL399 parity and a TRAIN-only backward probe without updating parameters. After every optimizer update project master weights and biases into their original representable fixed ranges; count projections and reject nonfinite parameters. Select among source epoch0 and epochs1-2 by VAL balanced accuracy then cross entropy, never by CAL or TEST. Serialize each checkpoint and require full selected VAL logits parity, all53 binary weight matrices INT16 and all selected serialized weighted parameters representable. Only after selection fit a new CAL1799 cut; complete that decision before one retrospective comparison on the same6017 already used TEST inputs. Report original and candidate thresholds, paired pooled/weather/day metrics and no independent-test claim. Preserve original artifacts and frozen code. No new data, weather-specific threshold fitting, recipe search, automatic promotion, firmware build, board memory fit or energy measurement. Stop for review after this single two-epoch trial."
+}

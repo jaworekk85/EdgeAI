@@ -1,0 +1,5 @@
+idf_component_register(SRCS app_main.cpp REQUIRES esp-dl esp_psram esp_driver_cam esp_driver_i2c esp_wifi esp_event esp_netif nvs_flash esp_http_client esp_new_jpeg)
+set(cmake_dir ${EDGEAI_ESP_DL_DIR}/fbs_loader/cmake)
+include(${cmake_dir}/utilities.cmake)
+target_add_aligned_binary_data(${COMPONENT_LIB} model.espdl BINARY)
+target_add_binary_data(${COMPONENT_LIB} masks.bin BINARY)

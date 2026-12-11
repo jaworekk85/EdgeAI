@@ -1,0 +1,6 @@
+idf_component_register(SRCS app_main.cpp REQUIRES esp-dl esp_timer esp_psram)
+idf_component_get_property(espdl_dir esp-dl COMPONENT_DIR)
+set(cmake_dir ${espdl_dir}/fbs_loader/cmake)
+include(${cmake_dir}/utilities.cmake)
+target_add_aligned_binary_data(${COMPONENT_LIB} model.espdl BINARY)
+target_add_aligned_binary_data(${COMPONENT_LIB} inputs.bin BINARY)

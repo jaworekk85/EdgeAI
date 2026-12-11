@@ -1,0 +1,16 @@
+{
+  "source_protocol": "artifacts/camera_pv_esp32_int16_qat_protocol/20261209T114628431486Z_981d53c788",
+  "source_study": "artifacts/camera_pv_esp32_int16_qat/20261209T114641365936Z_2fbb49390e",
+  "tool_root": "artifacts/esp32_emulator_setup",
+  "esp_idf_tag": "v5.5.2",
+  "esp_idf_commit": "30aaf64524299d3bde422ca9a2848090d1bc5d0f",
+  "esp_dl_tag": "v3.3.14",
+  "esp_dl_commit": "5acd1c9992af4afb0fa80c221a676982b11381b8",
+  "emulator_version": "1.4.0",
+  "target": "esp32s3",
+  "flash_bytes": 8388608,
+  "psram_bytes": 8388608,
+  "probe_count": 32,
+  "maximum_output_code_difference": 1,
+  "scope": "One software compatibility and emulated-memory check of the selected full-INT16 QAT model; no training, requantization, recipe or model selection. Compile a standalone ESP-IDF program with pinned ESP-DL, unchanged model binary and32 uniformly spaced source VAL399 inputs chosen before firmware execution. Bind normalized source hashes, NCHW-to-NHWC input conversion, actual model input/output exponents and expected integer logits/argmax/fixed-CAL-cut decisions. Run the exact Xtensa ESP32-S3 program in pinned ESP-EMU1.4.0 WASM locally with8MiB PSRAM and8MiB flash; no network relay, camera or radio. Capture embedded model self-test, all32 outputs, internal/PSRAM heap totals/free/minima before and after model execution and model release, firmware/map/config/dependency provenance and browser/emulator errors. Require all output integer codes within1 of the CPU reference and all argmax and fixed-threshold decisions equal, no crash, requested PSRAM reported by firmware, valid completion and memory ledgers. This is a bounded compatibility probe on known VAL data, not a new quality assessment, physical-board parity or whole-node memory-fit proof. Keep model parameters copied into PSRAM using the standard vendor constructor. Do not mask unsupported kernels with a C-only backend. Stop and report numerical or toolchain failures rather than adapting the model or tolerances. Emulator timing is host-dependent; energy_j and energy_estimate_j remain unavailable. Preserve completed runs and source artifacts; keep tools isolated in ignored artifacts. Stop after the test for review."
+}

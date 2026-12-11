@@ -1,0 +1,9 @@
+{
+  "source": "artifacts/camera_pv_esp32_aligned/20261209T192604328112Z_c677ac4db5",
+  "tool_root": "artifacts/esp32_emulator_setup",
+  "frame_size": [640, 360],
+  "source_probe_indices": [0, 8],
+  "jpeg_quality": 70,
+  "jpeg_capacity_bytes": 262144,
+  "scope": "One integrated native ESP32-S3 software smoke in ESP-EMU1.4.0,8MiB PSRAM/flash. Two preselected known VAL targets from the previous32-probe protocol; recover their original public parking frames, resize on host to640x360 as explicit virtual-camera input, then feed virtual OV2640 RGB888. Native SCCB/DVP acquisition of RGB565, fixed calibrated ROI nearest-neighbor96x96 sampling/polygon mask and ImageNet normalization via immutable input-code lookup, unchanged selected INT16 network/cut, software JPEG encoding of the captured full frame and native Wi-Fi/IP/HTTP status plus image delivery to a loopback-only gateway. Bind source identities, all frame/input hashes, camera format/pins, native output codes and model metadata, compiler/kernel reuse. Independently validate acquisition/input CRCs, output tolerance1 and decisions, JPEG dimensions/CRC/receipt association, failure-and-retry without loss, and whole-program internal/PSRAM heap ledgers. No training, threshold fitting, cloud publication or hardware purchase. Preserve failures and completed studies; isolated tools only. Known-view calibration, nearest-neighbor and resized two-frame smoke is not the previous full-dataset preprocessing or accuracy assessment. Virtual OV2640 is not physical XIAO camera/pin validation. Radio is emulated Wi-Fi and local transport, not measured RF/throughput/time/energy. Actual OV3660, camera motion correction, TLS, sleep/PV and field conditions remain separate. Periodic JPEG collection is staging for human labeling; never use predictions as ground truth. Stop at this integrated milestone and update STATUS for review."
+}

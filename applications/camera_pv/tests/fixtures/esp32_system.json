@@ -1,0 +1,112 @@
+{
+  "source_study": "artifacts/camera_pv_esp32_system/20261209T210227011099Z_3c0ebcae4c",
+  "protocol": {
+    "threshold": 0.6714705667356973,
+    "cases": [
+      {
+        "index": 0,
+        "frame_crc": 3271430053,
+        "input_crc": 3565438220,
+        "expected_codes": [
+          3253,
+          -3775
+        ],
+        "argmax": 0,
+        "free_decision": 1
+      },
+      {
+        "index": 1,
+        "frame_crc": 415014003,
+        "input_crc": 3210149655,
+        "expected_codes": [
+          -11461,
+          10275
+        ],
+        "argmax": 1,
+        "free_decision": 0
+      }
+    ]
+  },
+  "uart": "SYS_START psram=8388608\nSYS_MEMORY start 2052 312387 245371 245371 180224\nSYS_MEMORY start 1024 8388608 8386132 8386132 8257536\nSYS_WIFI ready\nSYS_MEMORY wifi 2052 312387 192803 187351 147456\nSYS_MEMORY wifi 1024 8388608 8386016 8386016 8257536\nSYS_SELF_TEST 0\nSYS_MEMORY model 2052 312387 150191 110163 69632\nSYS_MEMORY model 1024 8388608 6153860 6149192 6029312\nSYS_MEMORY camera 2052 312387 148267 110163 69632\nSYS_MEMORY camera 1024 8388608 5691780 5691780 5505024\nSYS_READY 0\nSYS_INPUT 0 3271430053 3565438220\nSYS_RESULT 0 3253 -3775 1\nSYS_MEMORY inference 2052 312387 148047 110163 69632\nSYS_MEMORY inference 1024 8388608 5691780 5691780 5505024\nSYS_MEMORY jpeg 2052 312387 78503 77267 31744\nSYS_MEMORY jpeg 1024 8388608 5429632 5429632 5242880\nSYS_JPEG 0 23341 3767215609\nSYS_POST status 0 0 86 201\nSYS_POST image 0 0 23341 503\nSYS_POST image 0 1 23341 201\nSYS_MEMORY upload 2052 312387 147899 77267 69632\nSYS_MEMORY upload 1024 8388608 5429632 5429460 5242880\nSYS_MEMORY cycle_end 2052 312387 147899 77267 69632\nSYS_MEMORY cycle_end 1024 8388608 5691780 5429460 5505024\nSYS_READY 1\nSYS_INPUT 1 415014003 3210149655\nSYS_RESULT 1 -11461 10275 0\nSYS_MEMORY inference 2052 312387 147899 77267 69632\nSYS_MEMORY inference 1024 8388608 5691780 5429460 5505024\nSYS_MEMORY jpeg 2052 312387 78375 77119 31744\nSYS_MEMORY jpeg 1024 8388608 5429632 5429460 5242880\nSYS_JPEG 1 48476 399087368\nSYS_POST status 1 0 87 201\nSYS_POST image 1 0 48476 201\nSYS_MEMORY upload 2052 312387 147899 77119 69632\nSYS_MEMORY upload 1024 8388608 5429632 5429460 5242880\nSYS_MEMORY cycle_end 2052 312387 147899 77119 69632\nSYS_MEMORY cycle_end 1024 8388608 5691780 5429460 5505024\nSYS_MEMORY released 2052 312387 190023 77119 69632\nSYS_MEMORY released 1024 8388608 8386016 5429460 8257536\nSYS_DONE 2 0\n",
+  "receipts": {
+    "received": {
+      "status": {
+        "0": {
+          "sequence": 0,
+          "free": 1,
+          "logits": [
+            3253,
+            -3775
+          ],
+          "jpeg_bytes": 23341,
+          "jpeg_crc": 3767215609
+        },
+        "1": {
+          "sequence": 1,
+          "free": 0,
+          "logits": [
+            -11461,
+            10275
+          ],
+          "jpeg_bytes": 48476,
+          "jpeg_crc": 399087368
+        }
+      },
+      "image": {
+        "0": {
+          "sequence": 0,
+          "bytes": 23341,
+          "crc": 3767215609,
+          "sha256": "5a9dc87baeeac9dc6b3482f2d6b7066dba552ada98b6e7fa93cb6c2504be935b",
+          "width": 640,
+          "height": 360
+        },
+        "1": {
+          "sequence": 1,
+          "bytes": 48476,
+          "crc": 399087368,
+          "sha256": "11795c6c126e452ce0566a0003f7158ff5f6464c8ead57dff547d3ebd3e6d7bf",
+          "width": 640,
+          "height": 360
+        }
+      }
+    },
+    "attempts": [
+      {
+        "kind": "status",
+        "sequence": 0,
+        "bytes": 86,
+        "sha256": "86a0e932be500fbcbb833d70213402d488d9f718547d36a61113254342170e33",
+        "status": 201
+      },
+      {
+        "kind": "image",
+        "sequence": 0,
+        "bytes": 23341,
+        "sha256": "5a9dc87baeeac9dc6b3482f2d6b7066dba552ada98b6e7fa93cb6c2504be935b",
+        "status": 503
+      },
+      {
+        "kind": "image",
+        "sequence": 0,
+        "bytes": 23341,
+        "sha256": "5a9dc87baeeac9dc6b3482f2d6b7066dba552ada98b6e7fa93cb6c2504be935b",
+        "status": 201
+      },
+      {
+        "kind": "status",
+        "sequence": 1,
+        "bytes": 87,
+        "sha256": "4d941ff347d2c7eef22e60a6c1325f817068eec7999fb1ad6ec1f47de83c771c",
+        "status": 201
+      },
+      {
+        "kind": "image",
+        "sequence": 1,
+        "bytes": 48476,
+        "sha256": "11795c6c126e452ce0566a0003f7158ff5f6464c8ead57dff547d3ebd3e6d7bf",
+        "status": 201
+      }
+    ]
+  }
+}

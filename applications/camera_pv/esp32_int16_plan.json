@@ -1,0 +1,13 @@
+{
+  "native_protocol": "artifacts/camera_pv_esp32_native_protocol/20261209T100200576212Z_9f35bb64b6",
+  "native_study": "artifacts/camera_pv_esp32_native/20261209T100217992254Z_fe9bc1452b",
+  "target": "esp32s3",
+  "quant_type": "w16a16",
+  "debug_int16_simulation": true,
+  "scale_samples": 512,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "One fully INT16 ESP32-S3 conversion and retrospective quality check, without QAT or precision search. Use the same true-master float graph restored before the failed native INT8/INT16 QAT, with its byte-identical published-source checkpoint roundtrip evidence. Quantize all weighted operations and activations w16a16 with the pinned vendor high-precision INT16 CPU reference; this reference setting differs from prior mixed-mode simulation and is recorded, not hidden. Fit symmetric per-tensor power-of-two minmax scales on the exact same512 original-role TRAIN inputs, never VAL/CAL/TEST. Apply the deterministic parameter-derived bias-range guard and prove no master parameter was changed. Verify every weighted operation is native INT16 in the graph and actual model binary. Evaluate VAL399 without model selection or additional training. Save model and verify serialized VAL parity before independently fitting one CAL1799 cut. Complete the immutable decision before retrospective same6017 previous coverage TEST inputs; report pooled/weather/day metrics and actual class coverage. This is a joint native-format/precision/reference change, not proof of one isolated cause of prior failures. Preserve prior source/code/results and main environment. No extra recipe, unseen-site claim, automatic promotion, firmware build, hardware RAM fit or measured-energy claim. Stop after this one full-INT16 trial for review."
+}

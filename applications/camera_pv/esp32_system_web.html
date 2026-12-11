@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import init,{WasmEmulator} from './pkg/esp_emu.js';
+import {CosimPump} from './cosim.js';
+window.systemProbe={status:'loading',uart:'',feeds:[],batches:0};
+const state=window.systemProbe;
+let pump;
+const fail=e=>{state.status='error';state.error=String(e);pump?.stop();};
+try {
+ await init();
+ const emu=new WasmEmulator('esp32s3');
+ emu.load_default_rom();emu.set_boot_from_rom(true);emu.set_psram_size(8*1024*1024);
+ emu.set_wifi_config('myssid','mypassword');
+ emu.net_set_relay(RELAY_URL);
+ emu.load_firmware(new Uint8Array(await (await fetch('./firmware.bin')).arrayBuffer()));
+ const fixtures=await Promise.all([0,1].map(async i=>new Uint8Array(await (await fetch(`./frame_${i}.rgb`)).arrayBuffer())));
+ const worker=new Worker('./part-worker.js',{type:'module'});
+ worker.onerror=e=>fail('camera_worker:'+e.message);
+ const chan=new MessageChannel();let attached=false,pending=-1,feeding=false;
+ worker.onmessage=ev=>{
+  const m=ev.data;
+  if(m.type==='ready') attached=true;
+  if(m.type==='error') fail(m.text);
+  if(m.type==='video_format' && pending>=0 && !feeding) {
+   if(!m.format || m.format.width!==640 || m.format.height!==360) {fail('camera_format:'+JSON.stringify(m));return;}
+   state.feeds.push({index:pending,format:m.format});feeding=true;
+   const bytes=fixtures[pending].slice();worker.postMessage({type:'video_in',buf:bytes.buffer},[bytes.buffer]);
+  }
+  if(m.type==='video_in' && feeding) {
+   if(!m.ok) {fail('sensor_feed:'+JSON.stringify(m));return;}
+   feeding=false;pending=-1;emu.uart_input(new TextEncoder().encode('g\n'));
+  }
+ };
+ pump=new CosimPump(emu,{camera:{port:chan.port1,worker}});
+ const module=await (await fetch('./ov2640.wasm')).arrayBuffer();
+ worker.postMessage({type:'start',port:chan.port2,module,config:{pins:{D0:4,D1:5,D2:6,D3:7,D4:8,D5:9,D6:10,D7:11,PCLK:12,VSYNC:13,HREF:14,XCLK:15,SIOC:16,SIOD:17}}},[chan.port2,module]);
+ if(!await pump.pumpUntil(()=>attached,8000)) throw new Error('sensor_attach_timeout');
+ state.status='running';
+ pump.start(out=>{
+  state.uart+=out;
+  for(const line of out.split(/\r?\n/)) {
+   const ready=line.match(/^SYS_READY (\d+)$/);
+   if(ready) {pending=Number(ready[1]);worker.postMessage({type:'video_format'});}
+  }
+  if(/SYS_DONE \d+ \d+[\r\n]/.test(state.uart)) {state.status='done';pump.stop();worker.terminate();}
+  else if(/SYS_FAIL [^\r\n]+[\r\n]/.test(state.uart)) fail('native_failure');
+ },fail,{onBatch:()=>{state.batches++;}});
+} catch(e) {fail(e);}
+</script>

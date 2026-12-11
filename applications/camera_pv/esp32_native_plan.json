@@ -1,0 +1,21 @@
+{
+  "parent_protocol": "artifacts/camera_pv_local_protocol/20261208T191445356054Z_887ceea6a5",
+  "trained": "artifacts/camera_pv_local_training/20261208T191454436380Z_260b72c8eb",
+  "banks": "artifacts/camera_pv_local_banks/20261208T190917430326Z_cf86645050",
+  "decision": "artifacts/camera_pv_local_decision/20261208T191609532351Z_8cf6975797",
+  "coverage": "artifacts/camera_pv_local_coverage/20261208T205121470813Z_4427952952",
+  "tool_path": "artifacts/esp32_tool_downloads/env",
+  "target": "esp32s3",
+  "scale_samples": 512,
+  "epochs_if_needed": 3,
+  "qat_trigger_balanced_accuracy_drop": 0.005,
+  "learning_rate": 0.00001,
+  "weight_decay": 0.0001,
+  "gradient_accumulation": 64,
+  "brightness_delta": 0.15,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "One ESP32-S3 native-grid candidate: INT16 for the full ancestor subgraph of the three previously protected activations (six Conv); INT8 elsewhere. Restore the actual locally trained master checkpoint into the original FP32 operators, retaining frozen prefix bits; byte-identical old QDQ checkpoint roundtrip required. The float-master graph is a separately labeled control, not the old published mixed model. Fit symmetric per-tensor power-of-two native scales with minmax using512 uniformly selected unique original-role TRAIN inputs from the local/replay mixture, never VAL/CAL/TEST. Use the vendor CPU executor/exporter with isolated pinned tool sources. Evaluate source, float-master control and initial native candidate on local VAL. If native balanced accuracy drops by more than0.5 percentage point against the published source, run exactly3 short supervised QAT epochs on the same2398 TRAIN samples, batch1 with64-example gradient accumulation, lr1e-5 and original augmentation. Freeze native scales and precision; select among initial and epochs1-3 by local VAL balanced accuracy then cross entropy. No extra recipe or precision search. Persist each complete native graph/master checkpoint and export before model selection. Selected model must reload identically on VAL probes. Select one new operating cut on the old1799 CAL inputs only, complete its immutable decision before loading the paired6017 previous coverage TEST targets. This is retrospective reuse on an already seen site, not a new independent test. Report per-weather/day/pool and actual coverage. No source overwrite, automatic promotion, new data, hardware fit, firmware compilation or energy measurement. Stop for review after this bounded conversion/optional short-QAT/quality trial."
+}

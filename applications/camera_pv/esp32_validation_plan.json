@@ -1,0 +1,27 @@
+{
+  "status": "user_authorized_2026-12-10",
+  "source_comparison": "artifacts/camera_pv_esp32_preprocessing/20261210T015016852352Z_c58c42203f",
+  "catalog": "data/pklot_official/catalog_PUCPR_v1.json",
+  "fresh": {
+    "frames_per_weather": 8,
+    "start_hour": 8,
+    "end_hour": 16,
+    "selection": "First eligible unused weekday per Sunny/Rainy/Cloudy with at least8 frames in [08:00,16:00); uniformly spaced8 frames. Exclude every PUCPR date referenced by prior public camera banks/raw manifests/protocols before selection; no labels or scores in selection. No chronological-future or unseen-site claim.",
+    "variants": ["current", "bilinear1280"],
+    "duplicates": "Quarantine prior identical full frames and any paired target whose normalized input under either variant matches a prior public bank or the source comparison. No replacement or label-based filtering. Preserve same target order/population for both variants.",
+    "decision": "Unchanged full-INT16 graph and original cut. No training/refit or further candidates. Report pooled/weather/day results, counts and original empirical risk/recall gates; no automatic promotion. One day per weather is limited correlated same-site confirmation."
+  },
+  "mcu": {
+    "frame_size": [1280, 720],
+    "source_frames": 2,
+    "slot_probes_per_frame": 8,
+    "psram_bytes": 8388608,
+    "flash_bytes": 8388608,
+    "scope": "Port the precise masked bilinear96 path using precomputed22-bit separable coefficients and original INT16 normalization. Check against Pillow and CPU logits. Replay two public full RGB565 fixtures from flash into an allocated1280 DMA camera buffer on native ESP32-S3 code in the emulator; capture is explicitly bypassed because the current virtual sensor has a1MiB part buffer. Probe8 uniformly spaced fixed VAL slot IDs per frame, then native JPEG70 and Wi-Fi/local-HTTP delivery with retry; record frame/input/output CRCs, receipt identities, allocation failures, internal heap/PSRAM/largest blocks. Flash-expanded test partition includes artificial fixture bytes; no claim that durable queue or real1280 sensor capture is integrated. Preserve SDK/vendor libraries and prior runs. No physical timing, RF or energy claim."
+  },
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "User accepted independent-image confirmation and MCU feasibility after the image-preparation comparison. Propose this concrete application-local architecture before implementing it, then execute this bounded scope without another approval gate. Fresh comparison and bounded native probe are two parts of this milestone. Save immutable protocols/source/data/model bindings and reports, update STATUS, stop for review. Remaining earlier-plan items2(camera motion/light) and3(harder delivery failures) stay pending; do not silently start them. No fourth earlier-plan item, training, purchasing, deployment or partner data."
+}

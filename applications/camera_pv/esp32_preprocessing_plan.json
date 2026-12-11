@@ -1,0 +1,12 @@
+{
+  "status": "user_authorized_2026-12-10",
+  "source_quality": "artifacts/camera_pv_esp32_pipeline_quality/20261209T212534344788Z_62f86d7a08",
+  "variants": [
+    {"name": "current", "frame_size": [640, 360], "sampling": "nearest", "test_source": "reuse_verified_frozen_baseline"},
+    {"name": "bilinear640", "frame_size": [640, 360], "sampling": "bilinear"},
+    {"name": "bilinear1280", "frame_size": [1280, 720], "sampling": "bilinear"}
+  ],
+  "cpu_threads": 2,
+  "validation_nomination": "Before opening TEST predictions: among variants meeting the original pooled VAL rule, minimize false-free fraction, then maximize free recall, then prefer the earlier listed variant. Nominate none if none passes; no automatic deployment.",
+  "scope": "Proposed next milestone, not execution authorization. Compare exactly these three input-preparation variants using the unchanged selected full-INT16 graph, corrected native CPU reference, fixed original threshold and first-VAL fixed100-slot geometry. Output remains RGB96. Mask pixels before resizing; nearest matches the previous firmware input path, bilinear initially uses a named CPU reference implementation rather than pretending a ported MCU kernel. Evaluate399 VAL targets for any candidate nomination before loading prior TEST predictions; then report all preregistered variants descriptively on the same6017 repeatedly reused TEST targets, with pooled/weather/day risk and free recall. Reuse the sealed current TEST baseline only after verifying identities/code/model/calibration; bind all new source/input hashes and preserve old runs. No training, threshold fitting, variant expansion, automatic deployment or field-quality claim. The1280 mode is CPU-only here: no claim that the current virtual-camera part or physical board has acquired/processed it. No GPU work, extra downloads, browser emulation or external uploads in this overnight comparison. Save reports and update STATUS, then stop for review."
+}

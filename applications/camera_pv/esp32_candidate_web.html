@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import init,{WasmEmulator} from './pkg/esp_emu.js';
+import {CosimPump} from './cosim.js';
+window.systemProbe={status:'loading',uart:'',feeds:[],batches:0,camera_capture:false};
+const state=window.systemProbe;let pump;
+const fail=e=>{state.status='error';state.error=String(e);pump?.stop();};
+try {
+ await init();const emu=new WasmEmulator('esp32s3');
+ emu.load_default_rom();emu.set_boot_from_rom(true);emu.set_psram_size(8*1024*1024);
+ emu.set_wifi_config('myssid','mypassword');emu.net_set_relay(RELAY_URL);
+ emu.load_firmware(new Uint8Array(await (await fetch('./firmware.bin')).arrayBuffer()));
+ pump=new CosimPump(emu,{});state.status='running';
+ pump.start(out=>{
+  state.uart+=out;
+  if(/SYS_DONE \d+ \d+[\r\n]/.test(state.uart)) {state.status='done';pump.stop();}
+  else if(/SYS_FAIL [^\r\n]+[\r\n]/.test(state.uart)) fail('native_failure');
+ },fail,{onBatch:()=>{state.batches++;}});
+} catch(e) {fail(e);}
+</script>
