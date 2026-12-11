@@ -1,0 +1,23 @@
+{
+  "parent_protocol": "artifacts/camera_pv_mixed_precision_protocol/20261208T135631215731Z_8d7541ed07",
+  "mixed_prepared": "artifacts/camera_pv_mixed_precision/20261208T135655282851Z_32fcb1c09d",
+  "mixed_assessment": "artifacts/camera_pv_mobilenet_int8_assessment/20261208T140001262745Z_a92f582f70",
+  "epochs": 3,
+  "batch_size": 128,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0001,
+  "brightness_delta": 0.15,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [
+    4,
+    6
+  ],
+  "priority": "below_normal",
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "timing_samples": 256,
+  "timing_repetitions": 3,
+  "timing_warmup": 20,
+  "scope": "One authorized three-epoch QAT trial of the mixed-precision MobileNet on CPU only. Preserve the six-Conv FP32 prefix bit-for-bit as frozen buffers; learn only floating master copies of remaining INT8 weights and INT32 biases through the existing fixed-grid simulation. All inherited scales/operators stay fixed. Same 38361 unique TRAIN samples, 48000-entry epoch sampler, RGB96 normalization, horizontal flips and brightness +/-15%; AdamW lr1e-5, matrix-only decay1e-4. Two CPU threads, affinity preference4/6, below-normal process priority and minimum4GiB available host RAM before starting; no CUDA context or model allocation. CPU/RAM/power/cooling remain shared with the separate GPU task. Persist master/optimizer/RNG state before every epoch export. Engineering correction before any optimizer step: the untouched mixed source differs across ORT optimization modes by 0.665272 on 32 VAL probes (same decisions), so the former one-step guard was inapplicable. Export fidelity strictly verifies every published INT8/INT32 code against the actual master parameters using independent NumPy arithmetic, unchanged graph/operators/grids/FP32 constants, finite outputs and byte-identical selected checkpoint roundtrip. Optimized/unfused and Torch differences are retained as diagnostics, not acceptance metrics; checkpoint selection and all quality use actual optimized ONNX execution. Exact unsuccessful source/protocol snapshots are retained in initial_gate_diagnostic. No earlier successful source/result is edited. Select only among eligible epochs1-3 by the unchanged worst-camera ONNX VAL rule, retaining the initial mixed model solely as a reference. Separate threshold calibration after model selection, then paired retrospective 25365-input quality/CPU comparison against FP32 and stored mixed/PTQ/QAT results. If no trained export passes, close as a failed trial without calibration/test. No new data, scale fitting, extra candidates, local-parking training, MCU compilation, measured energy or automatic promotion. Stop for review after this trial.",
+  "initial_gate_diagnostic": "artifacts/camera_pv_mixed_qat_initial_diagnostic/20261208T142744099569Z_448a8c21c2"
+}

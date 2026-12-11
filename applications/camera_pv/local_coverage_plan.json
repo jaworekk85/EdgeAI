@@ -1,0 +1,17 @@
+{
+  "parent_protocol": "artifacts/camera_pv_local_protocol/20261208T191445356054Z_887ceea6a5",
+  "trained": "artifacts/camera_pv_local_training/20261208T191454436380Z_260b72c8eb",
+  "decision": "artifacts/camera_pv_local_decision/20261208T191609532351Z_8cf6975797",
+  "catalog": "data/pklot_official/catalog_PUCPR_v1.json",
+  "days_per_weather": 2,
+  "frames_per_day": 12,
+  "start_hour": 10,
+  "end_hour": 16,
+  "minimum_class_targets_per_weather": 200,
+  "minimum_occupied_fraction_per_weather": 0.2,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "One evaluation-only coverage check of the frozen local PUCPR model and two frozen parent policies. No training, threshold adjustment or model selection. After the last local TEST date, exclude all historical PUCPR dates; choose the earliest two eligible weekdays per Sunny/Rainy/Cloudy with at least12 matching frames in [10:00,16:00), source-local time. Uniform12 frames per date; no occupancy labels or model scores inform selection. Quarantine exact inputs present in any prior public camera bank without resampling. Report pooled, weather and day metrics and actual class counts, including deficient groups. Each weather needs at least200 examples of each class and at least20% occupied targets for the intended coverage check. Keep all selected days even if coverage or empirical risk/recall fails. This targeted weekday/daytime sample is not a representative all-hours field validation or a guarantee of risk. Seen target site, unchanged models, no MCU or energy claim. Stop for review after this check."
+}

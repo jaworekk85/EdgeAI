@@ -1,0 +1,23 @@
+{
+  "reuse_data_protocol": "artifacts/camera_pv_local_protocol/20261208T190749420875Z_058f7c4639",
+  "parent_protocol": "artifacts/camera_pv_mixed_qat_protocol/20261208T143207820656Z_70bf34064a",
+  "source_prepared": "artifacts/camera_pv_mixed_qat/20261208T143245952249Z_9f5f802d2e",
+  "source_decision": "artifacts/camera_pv_mobilenet_int8_decision/20261208T145152500309Z_3f56e95be7",
+  "exclusion_protocol": "artifacts/camera_pv_transfer_expansion_protocol/20261207T204041480786Z_f36ac6a87d",
+  "catalog": "data/pklot_official/catalog_PUCPR_v1.json",
+  "train_days": 3,
+  "train_frames_per_day": 4,
+  "validation_frames": 4,
+  "calibration_frames_per_day": 6,
+  "test_frames_per_day": 12,
+  "epochs": 3,
+  "batch_size": 64,
+  "learning_rate": 0.00001,
+  "weight_decay": 0.0001,
+  "brightness_delta": 0.15,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "One local PUCPR adaptation trial, not a new general model. Exclude all12 previously inspected PUCPR dates and any historical bank dates. Metadata-only chronological selection: first3 eligible dates for TRAIN, next date for VAL; first subsequent dominant Sunny/Rainy/Cloudy days for CAL, then first subsequent days of each weather for TEST. Uniform frames within each date. Initial TRAIN is3 sunny days; adaptation to later rainy/cloudy conditions is evaluated, not assumed. Raw JPEG/XML extraction may precede fitting but CAL/TEST images/labels stay undecoded until model/decision gates. Native masked RGB96 inputs; quarantine exact cross-role input duplicates without resampling. About1200 target training crops plus equally many camera/class-balanced original TRAIN replay crops. Warm-start actual master checkpoint of mixed-QAT parent; restart AdamW moments, preserve FP32 prefix and all quantization grids, three epochs lr1e-5, batch64, original flips/brightness. Select checkpoint only by local VAL. Fit two independent local CAL cuts for parent and adapted model, retaining original parent global cut as a third control; freeze all before fresh TEST decoding. Report whether fine-tuning adds value beyond local threshold calibration on identical new-day targets. Check old UFPR VAL descriptively after selection, never for selection; parent remains unchanged. Two CPU threads/below-normal priority, no GPU allocation, immutable source/role/hash and export/master/prefix guards. No new scale fitting, extra candidates, fresh unseen-site claim, global promotion, hardware or measured-energy claim. Stop for review after this local trial."
+}
