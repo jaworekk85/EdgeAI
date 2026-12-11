@@ -1,9 +1,55 @@
 # Kamera parkingowa + PV
 
+Najnowsza próba2026-12-11: [segmentacja aut na wycinkach](segmentation_plan.json),
+osobna alternatywa dla parkingu bez stałych stanowisk. Gotowa YOLO11n-seg, bez douczania;
+pięć znanych zdjęć, pełna klatka kontra28 nakładających się wycinków320×320.
+Wycinki ujawniają więcej aut, ale pozostają pominięcia, fałszywe fragmenty i duplikaty.
+Nie obliczamy jeszcze wymiarów wolnych luk; brak maski nie oznacza wolnego terenu.
+2,88mln parametrów, hipotetyczne wagi INT8 około2,90MB; około33,36mld MAC/zdjęcie
+samych konwolucji/warstw liniowych. Na CPU około1s/zdjęcie, bez potwierdzenia pamięci
+i energii ESP32/PV. [Przegląd i porównanie obrazów](../../artifacts/camera_pv_segmentation_review/20261211T162251227607Z_a16fba89da/report.md).
+18 testów; protokół, wersje, hashe wejść/wag/kodu i wszystkie maski zachowane.
+Zakończony etap wykonalności; nie zmierzono jeszcze skuteczności masek. Propozycja:
+osobny ręcznie oznaczony zestaw oceny przed decyzją o douczaniu, a także kontrola INT8
+i pełnego budżetu urządzenia/PV. Dalszy etap odłożony do decyzji użytkownika.
+Obecny klasyfikator pozostaje zachowany.
+
+Poprzedni test: [korekcja położenia ze stałych elementów](landmark_alignment_plan.json),
+zakończony2026-12-11 na CPU.20/20 kontroli VAL; na znanych zdjęciach TEST przyjęte98/120
+wariantów (poprzednio0/120). Na tych samych przyjętych obserwacjach błędne „wolne”:
+przesunięcie3->0, obrót+1°6->0, bez douczania INT16.22 odrzucone przypadki pozostają
+nieznane; obrót-1° przyjęty tylko13/24. To działający korektor z ograniczonym pokryciem,
+bez gwarancji każdej klatki/warunków ani weryfikacji płytki. Wyniki: [STATUS.md](../../STATUS.md).
+
+Poprzedni test: [kontrast z zachowaniem jasności](esp32_contrast_preserve_plan.json),
+zakończony2026-12-10 bez douczania. Na znanym teście przy słabym kontraście błędne
+„wolne” spadły z28/227 do0/197, wykryte197/199 wolnych miejsc. W ciemnej walidacji
+wykryte174/178 zamiast137/178 z [poprzednią korekcją](esp32_contrast_plan.json).
+Pozostał mały kompromis: zwykła walidacja177->175/178 wolnych, poza ustalonym limitem1pp.
+Kandydat do przeglądu, bez automatycznego włączenia. Na CPU dodatkowo około3,84ms
+dla100 miejsc; tablice128B, dodatkowy szczyt śledzonych alokacji około105KB.
+To nie pomiary RAM/czasu/prądu płytki. Wyniki i audyt: [STATUS.md](../../STATUS.md).
+
+Aktualna próba odporności INT16 (2026-12-10):
+[plan trzech kroków](esp32_recovery_plan.json), postęp i ścieżki wyników w
+[STATUS.md](../../STATUS.md). Wszystkie trzy kroki zakończone. Douczanie przy zmianach
+jasności/kontrastu i obrotach do ±1°, bez przycinania/przesuwania treningowych obrazów,
+zmniejszyło błędne „wolne” przy słabym kontraście z25,3% do12,3% wśród wskazań „wolne”
+na dotychczasowym teście. To nadal przekracza cel1%; stary model pozostaje zachowany.
+Dodatkowy dzień miał tylko6 oznaczonych zajętych miejsc, bez oznaczonych wolnych,
+więc nie potwierdza wyniku. Korekcja względem stałego obrazu VAL odrzuciła wszystkie
+120 ujęć/warunków (brak dopasowań): pokrycie0%, brak dowodu skutecznej korekcji.
+Kolejka przechodzi dalej tylko po zakończeniu poprzedniego kroku; błąd lub pauza
+zatrzymuje ciąg. Obecna seria zamknięta; nowe eksperymenty wymagają przeglądu.
+Pauza: `python -m applications.camera_pv.esp32_recovery_queue pause --study <queue>`;
+wznowienie: ten sam moduł z `resume --study <queue>`. Zapis obejmuje również stan
+uczenia w środku paczki; wyników ukończonych prób nie nadpisujemy.
+
 Cel: mały węzeł ocenia zajętość kilku miejsc i wysyła statusy do wspólnej bramki.
 Badamy kompromis między energią, błędami i aktualnością informacji.
 **Stan: CNN z maskowaniem ROI, osobnym doborem progu i INT8 oceniona na CPU;
-pilot korekcji drobnych ruchów obrazu przyjęty; detektor odłożony.
+pilot korekcji drobnych ruchów obrazu przyjęty; dawny detektor odłożony,
+nowy pilot segmentacji opisany powyżej.
 Symulator baterii/PV oraz cztery dalsze porównania zakończone.
 Poszerzenie treningu poprawiło oba widoki; bazowa CNN spełnia cel ≤1% błędnych
 „wolne” na UFPR04 i świeżym PUCPR, nadal nie na UFPR05. Próby mocniejszej
@@ -11,7 +57,7 @@ augmentacji i szerszych konturów nie poprawiły tego celu — szczegóły poni�
 Ocena wygody parkowania pozostaje nierozstrzygnięta.**
 Nowszy kandydat MobileNet po rozszerzeniu danych spełnia cel na UFPR05 i CNR;
 PUCPR nadal go nie spełnia. Porównanie trzech wariantów jest w planie rozwoju poniżej.
-Adaptacja i firmware pozostają kolejnymi etapami.
+Lokalną adaptację PUCPR sprawdzono poniżej; firmware pozostaje kolejnym etapem.
 
 ## Bateria/PV — zakres pierwszego symulatora (2026-12-07)
 
@@ -69,6 +115,65 @@ Ten punkt odniesienia przyjęto do dalszej serii poniżej; brak modelu zimnej/st
 baterii, losowych awarii radia i oceny percepcji nocą.
 
 ## Plan rozwoju
+
+2026-12-10: zakończono **punkt 2 — ruch kamery i oświetlenie**.
+[Zakres](esp32_conditions_plan.json): te same 2400 przykładów, dwa sposoby przygotowania
+obrazu, bez zmiany modelu/progu. Ciemniej/jaśniej, słabszy kontrast, przesunięcia ±4 px
+i obroty ±1°; bez korekcji ustawienia kamery. Brak rzeczywistych pikseli po obrocie
+daje „nieznane”, z osobnym raportem pokrycia; w tej próbie żadne miejsce nie straciło
+pokrycia.16 przypadków ×2400 przykładów:33600 nowych inferencji i4800 zweryfikowanych
+odpowiedzi kontrolnych użytych ponownie. Są to powtórzenia tych samych24 zdjęć.
+Badanie: `artifacts/camera_pv_esp32_conditions/20261210T105108551886Z_f53f212dd6`.
+
+Największa słabość to oświetlenie/kontrast. Wśród wskazań „wolne” wariant1280 ma:
+bez zmian1/198(0,51%), ciemniej17/215(7,91%), słabszy kontrast67/265(25,28%).
+Dla640 słabszy kontrast daje34/232(14,66%); większa rozdzielczość nie pomaga zawsze.
+Przesunięcie−4/+4 px daje dla1280 7/203(3,45%), obrót+1°:15/209(7,18%). Przeciwny
+kierunek przesunięcia ma zero błędnych „wolne” dla obu wariantów. Wynik nie potwierdza
+gotowości do samodzielnego podawania statusów w terenie; odporność wymaga poprawy.
+Pełna tabela: `artifacts/camera_pv_esp32_conditions/20261210T105108551886Z_f53f212dd6/report.md`.
+Sumy kontrolne, liczniki, niezmieniony model/próg i wszystkie źródła odpowiedzi
+z pamięci podręcznej sprawdzono niezależnie w `camera_pv_esp32_conditions_review`.
+
+Mechanizm pauzy zapisuje co50 przykładów oraz bieżącą niepełną paczkę na żądanie;
+wznowienie pomija gotowe przykłady. Ta seria zakończyła się bez pauzy. Polecenia
+poniżej służą przyszłym, jeszcze nieukończonym badaniom:
+
+```sh
+python -m applications.camera_pv.esp32_conditions pause --study <study>
+python -m applications.camera_pv.esp32_conditions resume --study <study>
+python -m applications.camera_pv.esp32_conditions status --study <study>
+```
+
+Wznowienie sprawdza kod, dane, model i zapisane paczki. Gotowego badania nie można
+wznowić ani nadpisać. Punkt 3 pozostaje do późniejszego odbioru.
+
+2026-12-10: zakończono [porównanie przygotowania obrazu](esp32_preprocessing_plan.json)
+bez zmiany modelu INT16 ani progu, w około 31 minut na CPU. Na tych samych 6017
+przykładach TEST wariant 1280×720 z łagodniejszym skalowaniem daje 99,65% trafności,
+4/1759 (0,23%) błędnych „wolne” i 98,87% wykrywania wolnych; dotychczasowy 640×360:
+98,80%, 8/1705 (0,47%) i 95,61%. Samo łagodniejsze skalowanie przy 640×360:
+98,49%, 2/1650 (0,12%) i 92,85% — mniej błędnych „wolne”, więcej pominiętych wolnych.
+Ustalony wcześniej wybór na 399 przykładach VAL zachował wersję dotychczasową:
+0 błędnych „wolne” wobec 1 dla 1280. Wynik TEST nie zmienia tego wyboru;
+Potwierdzenie na nowych danych i test MCU opisano poniżej.
+Raport lokalny: `artifacts/camera_pv_esp32_preprocessing/20261210T015016852352Z_c58c42203f/report.md`.
+
+2026-12-10: zakończono [potwierdzenie 1280](esp32_validation_plan.json): **24 zdjęcia,
+2400 miejsc z trzech niewykorzystanych dni tego samego parkingu**, bez zmiany modelu
+ani progu. Przy obecnym progu 640 daje 2/197 błędnych „wolne” (1,02%) i wykrywa
+195/199 wolnych (97,99%); 1280: 1/198 (0,51%) i 197/199 (98,99%). Trafność decyzji
+99,75% / 99,875%; trafność argmax 99,75% / 99,833%. Przy zachmurzeniu oba nadal mają
+1/83 (1,20%), więc cel ≤1% dla każdej pogody nie jest spełniony. W zbiorze jest
+199 wolnych i 2201 zajętych miejsc; obserwacje z trzech dni są skorelowane.
+1280 pozostaje kandydatem, bez automatycznej zmiany wersji docelowej.
+[Program MCU](esp32_candidate.py) w emulatorze potwierdził 16/16 sum kontrolnych
+wejść i par wyników, JPEG 1280 oraz transmisję z ponowieniem. Szczyt PSRAM 4,49 MiB
+z 8 MiB. Klatki odtwarzano z flash do bufora kamery; pobierania obrazu 1280 z sensora,
+trwałej kolejki dla 1280 ani fizycznej płytki i energii ta próba nie potwierdza.
+Raport: `artifacts/camera_pv_esp32_validation_review/20261210T031022282941Z_c6d7c7a650/report.md`.
+Pozostałe punkty wcześniejszego planu: **2 — ruch kamery/oświetlenie; 3 — trudniejsze
+awarie dostarczania i pełna kolejka.** Czwartego punktu nie było.
 
 2026-12-07: zakończono trzy etapy: MobileNetV3-Small, poszerzenie danych i jego
 kontynuację, następnie CNN pośrednią (30 914 parametrów). [Plan](transfer_plan.json).
@@ -182,14 +287,280 @@ mediany 0,654/2,035 ms, 768 obserwacji/model. Dawne czasy QAT nie są pomiarem
 porównawczym z tej sesji. Bez kompilacji MCU i pomiaru energii.
 Raport: `artifacts/camera_pv_mixed_precision_review/20261208T140003593628Z_1eeb6473c8/report.md`.
 Regresja: 488 passed / 8 skipped, lint OK. Jedna próba zakończona; dalsza recepta
-wymaga kolejnego odbioru.
+wymaga kolejnego odbioru. Przyjęta kontynuacja QAT jest opisana poniżej.
 
-Późniejszy kierunek: adaptacja modelu ogólnego do konkretnego parkingu na zdjęciach
-ze sprawdzonymi etykietami; podział po dniach, domieszka wcześniejszych danych,
-test po kompresji i możliwość cofnięcia wersji. Trening okresowo na komputerze;
-kamerka zbiera wybrane przykłady i wykonuje inferencję. Ten kierunek jest też
-[badany dla parkingów](https://jpbarddal.github.io/assets/pdf/2025_BRACIS_PKLOT.pdf);
-nie uruchamiamy teraz zbierania danych ani uczenia lokalnego.
+2026-12-08: [QAT wariantu mieszanego](mixed_qat_plan.json) zakończony. Trzy epoki,
+2 wątki CPU, obniżony priorytet i brak CUDA; początek FP32 oraz skale zamrożone.
+Uczyło się 919 722 parametrów kopii wag/biasów; nominalne 928 162 parametry całej
+architektury obejmują również część zamrożoną i pierwotne liczenie przed złożeniem BN.
+Wybrano epokę 3: balanced accuracy na słabszej kamerze VAL 94,57% → 99,37%.
+Eksport sprawdza każdy kod INT8/INT32 względem faktycznych kopii wag niezależnymi
+obliczeniami NumPy, niezmienny graf/skale/FP32 i dokładny round-trip checkpointu.
+Różnice między optymalizacjami ORT są diagnostyką; jakość ocenia wykonywany ONNX.
+
+Na tych samych 25 365 wycinkach: UFPR04 **99,30%**, UFPR05 **99,01%**,
+PUCPR **97,31%**, CNR **99,09%** dokładności argmax. Kalibracja po wyborze modelu
+znalazła wspólny próg **0,99514157515593** spełniający ograniczenia wszystkich
+11 kamer. Na teście ten próg spełnia je dla CNR01–09 oraz UFPR04/05.
+**PUCPR nadal nie przechodzi:** 1,27% błędnych „wolne” i wykrywalność wolnych
+42,81% (cele odpowiednio ≤1% i ≥50%). Bez deklaracji gotowości na nowy parking.
+Plik nadal 1 171 937 B, 2240 wag macierzy FP32 / 910 920 INT8; prefiks nie zmienił
+się ani o bit. Aktualny, wspólny pomiar FP32/QAT: średnie 0,595/1,942 ms,
+mediany 0,549/1,787 ms, 768 obserwacji/model. To CPU obciążone również innym
+zadaniem GPU; nie porównujemy tych czasów z poprzednimi sesjami jako wspólnych.
+Raport: `artifacts/camera_pv_mixed_qat_review/20261208T145340150282Z_2c4ba53c9e/report.md`.
+Regresja: 493 passed / 8 skipped, lint OK; bez automatycznej zmiany modelu,
+kompilacji MCU i pomiaru energii. Etap zakończony do odbioru.
+
+2026-12-08: [lokalna adaptacja PUCPR](local_adaptation_plan.json) zakończona.
+1199 nowych wycinków TRAIN z 3 słonecznych dni +1199 przykładów dawnego TRAIN;
+VAL399, CAL1799, TEST3600, rozłączne i kolejne dni. Wykluczono 12 wcześniej
+oglądanych dat; po tej próbie wykluczamy już 22. Trzy epoki na CPU, wybrana druga
+wyłącznie przez lokalną VAL. Prefiks FP32 i skale pozostały niezmienne;
+ONNX nadal **1 171 937 B**. Kalibracja i test odblokowane dopiero po wyborze modelu
+i progów. Dwa identyczne wejścia między rolami odrzucono bez dobierania zamienników.
+
+| Wariant na tych samych nowych dniach TEST | Błędne „wolne” | Wykrywalność wolnych |
+| --- | ---: | ---: |
+| Model bazowy + dotychczasowy próg | 0/1265 | 44,54% |
+| Model bazowy + lokalny próg | 0/2511 | 88,42% |
+| Model douczony + lokalny próg | 2/2807 (0,0713%) | 98,77% |
+
+Dokładność argmax wzrosła **95,11% → 99,06%**; poprawa wykrywalności względem samej
+kalibracji wynosi 10,35 p.p. Dawna VAL UFPR04/05 nie pogorszyła się; nie służyła
+wyborowi modelu. To adaptacja do znanego już parkingu, bez wymiany modelu ogólnego.
+**Ograniczenie:** tylko 36 pełnych klatek / 3 dni, a 759/760 zajętych wycinków pochodzi
+z deszczowego dnia. Słoneczny ma 1 zajęty wycinek, pochmurny 0. Wynik wymaga
+sprawdzenia na bardziej zróżnicowanym obłożeniu; nie potwierdza gotowości terenowej
+ani gwarantowanej granicy ryzyka. Przyjętą kontrolę obłożenia opisano poniżej.
+Raport: `artifacts/camera_pv_local_assessment/20261208T191721439605Z_014d8dd0cc/report.md`;
+audyt: `artifacts/camera_pv_local_review/20261208T191813373256Z_cad46831c0/review.json`.
+Naprawa kontroli przed uczeniem zachowała ten sam podział i dowód identyczności
+modelu startowego przez SHA pliku; stare źródła i artefakty zachowano.
+Regresja: **499 passed / 8 skipped**, lint OK. Wynik przyjęty do dalszej kontroli.
+
+2026-12-08: [kontrola większego obłożenia](local_coverage_plan.json) zakończona.
+Bez uczenia i zmiany trzech progów/polityk: pierwsze dwa nowe dni robocze każdej
+pogody po poprzednim teście, po 12 klatek w godzinach 10–16. Wybór wyłącznie
+z metadanych, bez etykiet/wyników; 22 poprzednie daty i identyczne wejścia wykluczone.
+72 klatki dały **6017 etykietowanych wycinków**. Bazowy próg: wykrywalność wolnych
+45,63%, 0/810 błędnych „wolne”; sama lokalna kalibracja: **89,75%**, 5/1598 (0,31%);
+douczony model: **98,42%**, 7/1754 (**0,40%**). Dokładność argmax 98,21% → 99,48%.
+
+| Pogoda | Wolne / zajęte etykiety | Błędne „wolne” po douczeniu | Wykrywalność wolnych |
+| --- | ---: | ---: | ---: |
+| Słońce | 367 / 852 | 0,55% | 98,64% |
+| Deszcz | 586 / 1813 | 0,52% | 97,95% |
+| Chmury | 822 / 1577 | 0,25% | 98,66% |
+
+Każda pogoda spełnia empiryczne cele ≤1% błędnych „wolne” i ≥50% wykrywalności
+oraz zamrożone minimum pokrycia klas. Pięć dni z obiema klasami przechodzi kryteria.
+**Luka:** 30 października ma 1180 miejsc bez etykiety i tylko 20 etykiet „zajęte”;
+tego dnia nie da się ocenić wykrywalności wolnych. Pozostałe 3 pominięcia też są
+brakami etykiet. Dnia nie zastępowano; dla słońca obie klasy obejmuje tylko 29 października.
+Wyniki warunkowe dla dni roboczych/godzin dziennych, bez dowodu całodobowej gotowości
+terenowej i gwarancji ryzyka. Model nadal 1 171 937 B; brak pomiaru energii.
+Po tej kontroli znamy już 28 dat PUCPR. Pełne wyniki i pominięcia:
+`artifacts/camera_pv_local_coverage/20261208T205121470813Z_4427952952/report.md`;
+audyt: `artifacts/camera_pv_local_coverage_review/20261208T205230009159Z_cc1fabb405/review.json`.
+Niezmienność modeli/progów, rozłączność wejść i wszystkie metryki grup sprawdzone;
+regresja **503 passed / 8 skipped**, lint OK. Kontrola zakończona do odbioru.
+
+2026-12-08: [kontrola eksportu na ESP32-S3](esp32_compatibility.py) wykazała przeszkody.
+ESP-PPQ1.3.12 odczytuje graf, ale tracing i próbny eksport zatrzymują się na
+`DequantizeLinear`. FP32 Conv i dotychczasowe skale nie odpowiadają wymaganiom ESP-DL;
+potrzebny nowy wariant kwantyzacji i ponowna ocena jakości. Nie powstał zgodny model
+MCU ani firmware. XIAO pozostaje kandydatem do weryfikacji przed zakupem.
+Szczegóły, budżet pamięci i raport w [oszacowaniu sprzętu](hardware_estimate.md).
+Oryginalny model/środowisko bez zmian; 3 testy diagnostyki i lint przeszły.
+
+2026-12-09: [wersja liczbowa dla ESP32-S3](esp32_native_plan.json) przygotowana,
+ale **odrzucona jakościowo**. Z rzeczywistych zapisanych wag odtworzono model
+zmiennoprzecinkowy; jego dokładność VAL 99,00% wobec 99,75% oryginału jest osobną
+kontrolą. Natywne skale dopasowano na 512 wycinkach TRAIN. Sześć początkowych
+konwolucji i poprzedzające je operacje INT16, pozostałe konwolucje i ostatnia warstwa INT8.
+Plik `.espdl` **1 102 960 B**; podział 6/47 potwierdzony odczytem pliku.
+Bez douczania VAL 47,37%; po trzech krótkich rundach: 55,64%, 68,17%, **69,42%**.
+Wybrano rundę 3 wyłącznie na VAL. Nie znaleziono dopuszczalnego progu CAL.
+Na tych samych 6017 wcześniej ocenionych wycinkach dokładność **72,01%** wobec
+**99,48%** oryginału. To ponowne porównanie znanych danych, bez nowego testu niezależnego.
+
+Znaleziono konkretną wadę zakresu: 16 biasów (stałych dodawanych w jednej warstwie)
+w `node_conv2d_3` ma wartości −1,138…1,359, a nowy zapis pozwala tylko na około
+±0,000977. Wszystkie są obcinane także po douczaniu. Późniejszą próbę poprawki
+zakresu opisano poniżej.
+Ta próba zmieniła również skale części INT8, więc nie dowodzi wpływu samej zamiany
+FP32 na INT16. Oryginał zachowany; brak wyboru wersji do wdrożenia, kompilacji
+firmware, potwierdzenia pamięci na płytce i pomiaru energii.
+Raport: `artifacts/camera_pv_esp32_native_review/20261209T102339068592Z_c8d45bc3bc/report.md`.
+Regresja **508 passed / 8 skipped**, lint OK. Próba zakończona do odbioru.
+
+2026-12-09: [poprawka zakresu liczb](esp32_bias_repair_plan.json) zakończona i sprawdzona.
+Jeden zakres wejścia poszerzono ×2048, a powiązaną skalę biasów zmieniono z 2⁻⁴⁹
+na 2⁻³⁸. Zmieniono 5 współdzielonych/powiązanych wpisów; same wagi i precyzje bez zmian.
+W gotowym pliku wszystkie 16 biasów zgadza się teraz dokładnie z zapisanymi wagami.
+Kontrola startowa VAL 46,12%; po trzech krótkich rundach: 59,40%, 57,89%, **62,66%**.
+Wybrano rundę 3, ale nadal nie znaleziono dopuszczalnego progu CAL.
+Na tych samych 6017 wycinkach: **61,99%**, wobec 72,01% poprzedniej próby natywnej
+i 99,48% oryginału. Poprawka naprawia obcinanie liczb, lecz ta konfiguracja z krótkim
+douczaniem nie odzyskuje jakości; **odrzucona do wdrożenia**. Oryginał zachowany.
+Kolejną próbę całej sieci INT16 z kontrolą zakresów opisano poniżej.
+Plik nadal 1 102 960 B, 6 operacji z wagami INT16 / 47 INT8; brak firmware,
+potwierdzenia pamięci na płytce i pomiaru energii. Wyniki są retrospektywne.
+Raport: `artifacts/camera_pv_esp32_bias_review/20261209T110717769812Z_f669a5f8d0/report.md`.
+Sześć testów poprawki przeszło; pełna regresja **514 passed / 8 skipped**, lint OK.
+
+2026-12-09: [cała sieć INT16](esp32_int16_plan.json) sprawdzona **bez douczania**,
+z rzeczywistych wag dobrego modelu, na tych samych 512 wejściach TRAIN do skal.
+Zabezpieczenie zakresów zachowuje wszystkie wagi. VAL399: **98,50%**; gotowy plik
+**2 075 232 B**, wszystkie 53 macierze wag INT16 potwierdzone odczytem pliku.
+Powtórne wczytanie zapisu sieci odtwarza wszystkie wyniki VAL dokładnie.
+Użyto dokładniejszej symulacji INT16 producenta, więc zmieniono jednocześnie
+precyzję i sposób obliczeń odniesienia; nie izoluje to przyczyny wcześniejszych strat.
+
+Osobny CAL1799 wyznaczył próg **0,9332485355665554** przed ponownym testem znanych
+6017 wycinków. Dokładność zwykłej decyzji: **99,14%** wobec 99,48% źródła CPU.
+Przy tym progu błędne „wolne”: **14/1735 (0,81%)**, wykrywalność wolnych **96,96%**.
+Chmury 4/802 (0,50%), słońce 1/356 (0,28%), **deszcz 9/577 (1,56%)** — cel ≤1%
+nie jest spełniony w każdej pogodzie. Brak zatwierdzenia do wdrożenia i dobierania
+nowego progu na TEST. Kontynuację douczania opisano poniżej. To retrospektywne porównanie jednego
+znanego parkingu; 30 października ma tylko 20 etykiet zajętych, bez wolnych.
+Brak firmware, potwierdzenia pamięci i pomiaru energii na płytce.
+Raport: `artifacts/camera_pv_esp32_int16_review/20261209T113716424271Z_30cded547f/report.md`.
+Niezależna kontrola ról, progu, sparowania danych, metryk pogody/dni, wag i pliku
+przeszła; **519 passed / 8 skipped**, lint OK. Próba zakończona do odbioru.
+
+2026-12-09: [douczanie pełnego INT16](esp32_int16_qat_plan.json) zakończone.
+Dwie rundy na tych samych 2398 wycinkach TRAIN, mały krok 5×10⁻⁶ i dotychczasowa
+augmentacja jasności. Precyzje i zakresy bez zmian; kontrola po każdej aktualizacji,
+bez konieczności ograniczania wag/stałych. VAL399: **98,50% → 99,25% → 99,50%**;
+wybrano rundę 2, porównując też wersję sprzed uczenia. Ponowne wczytanie modelu
+odtwarza wszystkie odpowiedzi VAL dokładnie. Osobny CAL1799 ustalił próg
+**0,6714705667356973** przed ponownym testem znanych 6017 wycinków.
+
+| Wynik | INT16 przed douczaniem | INT16 po douczaniu |
+| --- | ---: | ---: |
+| Dokładność zwykłej decyzji | 99,14% | **99,52%** |
+| Błędne „wolne” przy osobno dobranym progu | 14/1735 (0,81%) | **6/1751 (0,34%)** |
+| Wykrywalność wolnych przy tym progu | 96,96% | **98,31%** |
+| Błędne „wolne” w deszczu | 9/577 (1,56%) | **4/579 (0,69%)** |
+
+Chmury 1/812 (0,12%), słońce 1/360 (0,28%); cel ≤1% spełniony w każdej z trzech
+grup pogody na tym retrospektywnym zbiorze. Brak nowego niezależnego testu i dowodu
+gotowości terenowej. Plik nadal **2 075 232 B**, wszystkie 53 macierze wag INT16.
+Niezależna kontrola: stałe dodawane w 53 warstwach zapisane dokładnie według
+ustalonego zaokrąglania, zestawy zapisanych wartości wag zgodne z modelem,
+wszystkie wagi/stałe w zakresach. Układu upakowania wag nie sprawdzano niezależnie.
+Oryginał zachowany; brak kompilacji programu, potwierdzenia pamięci i energii płytki.
+Pierwszą próbę przerwano z powodu zbyt wczesnego wczytania łącznego pliku dawnych
+wyników; zachowano jej zapis i źródła. W poprawionej próbie do kontroli startu
+wczytywano wyłącznie VAL; dawne wyniki TEST dopiero po zamknięciu doboru progu.
+Raport: `artifacts/camera_pv_esp32_int16_qat_review/20261209T122106885019Z_38dfb126eb/report.md`.
+**525 passed / 8 skipped**, lint i kontrola metryk/ról/progów/plików przeszły.
+Kandydat do następnej kontroli programu i pamięci, bez automatycznego wdrożenia.
+
+2026-12-09: [test przed zakupem płytki](esp32_emulator_plan.json) zakończony.
+Program C++ z niezmienionym modelem zbudowano dla ESP32-S3 (ESP-IDF5.5.2,
+ESP-DL3.3.14); wykonano natywne operacje INT16 w lokalnym ESP-EMU1.4.0 WASM,
+8 MiB flash i PSRAM. 32 wejścia wybrano równomiernie z istniejącego VAL399 przed
+uruchomieniem; normalizacja i przygotowanie wejść na PC. Bez treningu i doboru progu.
+Pierwsza kontrola: decyzje zgodne, ale 17/32 par wyjść poza tolerancją, maksymalnie
+202 kroki; nieudany test wbudowany. [Diagnoza](esp32_numeric_plan.json) znalazła
+zaokrąglanie stałych 40-bit w float32 w referencji CPU, przed zwiększeniem precyzji.
+Zapis modelu zwiększał ją wcześniej. Pierwsza różnica: `node_Conv_455`, kanał 26,
+stała −15372348 zamiast −15372349; wszystkie 27 tabel funkcji nieliniowych zgodne.
+[Poprawiona referencja](esp32_reference.py) daje **32/32 identyczne pary wyjściowe**
+z pierwotnego programu. Powtórzenie programu przechodzi także test wbudowany;
+zmieniono tylko dwa bajty oczekiwanego wyniku testowego, bez zmiany sieci, wag,
+zakresów, wejść, progu i tolerancji. Bez dodatkowego uczenia.
+Ponowny przegląd CPU VAL399 i TEST6017 nie zmienił żadnej decyzji; metryki TEST
+pozostały 99,52% trafności i 6/1751 błędnych „wolne” (0,34%). To ponownie użyty
+zbiór; porównanie natywne obejmuje 32 wejścia VAL, nie cały TEST.
+Model z runtime osiąga szczyt **2 239 148 B PSRAM**, pozostaje co najmniej
+**6 149 460 B**. To pamięć emulowanego programu bez kamery, obróbki obrazu i radia.
+Nie potwierdza całego potoku na urządzeniu ani jego czasu/energii.
+`esp32_emulator.py` przygotowuje próbę i buduje program; `esp32_emulator_browser.py`
+wykonuje go w lokalnym Edge z odizolowanego środowiska narzędzi (`websockets`);
+`esp32_emulator_results.py` niezależnie porównuje surowy zapis wyników i pamięci.
+Nieudane przygotowania oraz pierwszy start bez załadowanego ROM zachowano;
+poprawny start używa sekwencji producenta, identycznego modelu/programu i kryteriów.
+Pierwotny nieudany wynik zachowany w `artifacts/camera_pv_esp32_emulator/20261209T171940294321Z_2c11ebc70c`.
+Raport diagnozy: `artifacts/camera_pv_esp32_numeric_review/20261209T195311984803Z_ce196e1175/report.md`.
+Powtórzenie: `artifacts/camera_pv_esp32_aligned/20261209T192604328112Z_c677ac4db5`.
+Następny etap integracji opisano poniżej; fizyczny czujnik, zasięg radia i energia wymagają sprzętu.
+
+2026-12-09: [wspólny test kamery, modelu i wysyłania zdjęć](esp32_system_plan.json)
+**przeszedł w emulatorze**. Dwa pełne zdjęcia parkingu z wcześniejszego VAL,
+zmniejszone do 640×360, podano wirtualnej OV2640. Natywny program pobiera RGB565,
+wycina znane miejsce, zmienia rozmiar do 96×96, nakłada maskę, normalizuje i wykonuje
+niezmieniony model INT16. Dane wejściowe i obie pary wyjściowe identyczne z CPU;
+test wbudowany przechodzi. Skalowanie najbliższym sąsiadem w tej próbie różni się
+od treningowego: to test połączenia elementów, bez nowej oceny jakości.
+Program kompresuje też pełną klatkę do JPEG i wysyła przez natywne Wi-Fi/HTTP
+wynik oraz zdjęcie do lokalnego serwera. Odebrano **23 341 i 48 476 B**;
+wymuszony błąd HTTP503 zakończył się poprawnym ponowieniem identycznego zdjęcia.
+Szczyt PSRAM **2 959 148 B (2,82 MiB)**, minimalnie wolne **5 429 460 B**;
+wewnętrzna sterta: szczyt 235 268 B, minimalnie wolne 77 119 B. Obraz programu
+3 964 640 B. Wolna sterta po obu cyklach taka sama; dwa cykle nie dowodzą stabilności długotrwałej.
+Próby nieudane zachowane; poprawiono kolejność podania zdjęcia i włączenia odbioru,
+ponowne włączenie kamery po zatrzymaniu oraz konfigurację lokalnego przekaźnika.
+Model, biblioteki obliczeniowe i kryteria bez zmian.
+Raport, zdjęcia oraz baza SQLite z metadanymi:
+`artifacts/camera_pv_esp32_system/20261209T210227011099Z_3c0ebcae4c/`.
+[Przygotowanie](esp32_system.py), [uruchomienie](esp32_system_browser.py),
+[niezależna kontrola i zapis bazy](esp32_system_results.py).
+Nadal brak kontroli fizycznej kamery/pinów, zasięgu, energii, TLS, trwałej kolejki
+na czas braku sieci, korekcji ruchu i usypiania. W emulatorze OV2640, nie OV3660 z nowego XIAO.
+
+Do późniejszego douczania lokalnego można przesyłać zdjęcia rzadziej niż wyniki:
+np. kilka dziennie oraz ograniczoną liczbę niepewnych przypadków, zależnie od baterii
+i dostępności Wi-Fi. Warto zachować też zwykłą próbkę, nie tylko błędy. Baza próby
+zapisuje zdjęcie, kamerę, historyczny czas, kalibrację, wersję modelu i przewidywanie;
+etykiety pozostają puste do sprawdzenia przez człowieka. Douczanie na komputerze
+lub bramce, a później przekazanie gotowego modelu do kamery, to dalszy etap.
+Nie uczymy automatycznie na własnych przewidywaniach. Wysyłka okresowa, praca
+bez sieci i zdalna aktualizacja modelu nie są jeszcze gotową usługą terenową.
+
+2026-12-09/10: [kolejne trzy kroki](esp32_followup_plan.json), bez zmiany modelu/progu.
+Ocena obróbki RGB565/640×360 i skalowania najbliższym sąsiadem objęła **6017 miejsc
+na 72 klatkach**, z kalibracją 100 miejsc zamrożoną wyłącznie na VAL. Trafność
+**99,52% → 98,80%**, błędne „wolne” **6/1751 (0,34%) → 8/1705 (0,47%)**,
+wykrywanie wolnych **98,31% → 95,61%**. Deszcz: **5/562 (0,89%)**; wszystkie grupy
+pogody mieszczą się w dotychczasowym limicie, na tym ponownie użytym zbiorze.
+To łączny wpływ rozdzielczości, próbkowania i stałej kalibracji, bez izolacji przyczyn.
+Raport: `artifacts/camera_pv_esp32_pipeline_quality/20261209T212534344788Z_62f86d7a08`.
+
+[Trwała kolejka w programie MCU](esp32_delivery_firmware/delivery.cpp) zapisuje JPEG
+i wynik w osobnej partycji flash; identyfikatory przeżywają restart. Limit: 16 rekordów
+lub 2 MiB; pełna kolejka odmawia przyjęcia nowego zdjęcia, bez nadpisywania oczekujących.
+Usunięcie następuje dopiero po zgodnym potwierdzeniu. [Odbiornik SQLite](esp32_delivery.py)
+rozpoznaje ten sam identyfikator i zawartość, odrzuca konflikt, przechowuje etykietę pustą.
+Krótka próba: **6/6 zdjęć**, trzy błędy HTTP503, utracona odpowiedź po zapisie i dwa
+restarty — bez utraty przyjętych zdjęć i bez duplikatów w bazie. To kontrolowane
+restarty programu; nie dowód odporności na przerwanie zapisu przez odłączenie zasilania.
+Raport po poprawce: `artifacts/camera_pv_esp32_delivery/20261210T002458780567Z_66ae1c449e`.
+Pierwsza próba 200 cykli wykryła przy zapisie kolejnego zdjęcia błąd odzyskiwania
+miejsca we flash po 77 udanych zapisach i wysyłkach. Zmieniono zapis na niebuforowane
+porcje 2048 B, mniejsze od budżetu jednej operacji odzyskiwania SPIFFS. Powtórzenie
+sześciu zdjęć i obu restartów przeszło. Pełna powtórka też przeszła: **200/200 rekordów**
+w bazie, bez utraty przyjętych zdjęć i podwójnego zapisu po ponowieniu. Przerwa trwała
+10 cykli; chwilowo oczekiwało maksymalnie **11 rekordów / 382 910 B**. Po rozgrzaniu
+wahania wolnej sterty wewnętrznej wyniosły **136 B**, PSRAM **0 B**, bez narastającego
+zużycia. Wszystkie dane wejściowe i wyniki modelu zgodne ze wzorcem.
+Szczyt PSRAM **2 959 008 B**, minimalnie wolne **5 429 600 B**; minimalnie wolna
+wewnętrzna sterta **74 599 B**. To wyniki emulatora.
+Próba: `artifacts/camera_pv_esp32_soak/20261210T003130288194Z_76f97fdb18`.
+Niezależna kontrola i wykres:
+`artifacts/camera_pv_esp32_followup_review/20261210T011152459835Z_756e53a62a`.
+Sceny powtarzane, czas 60 s między zdjęciami jest logiczny; brak pomiaru czasu/energii płytki.
+[Przygotowanie świeżej próby i bezpieczna kompilacja](esp32_delivery_prepare.py):
+`python -m applications.camera_pv.esp32_delivery_prepare --cycles 6` (lub `200`),
+następnie ten sam moduł z `--build <nowy_katalog_próby>` i
+`python -m applications.camera_pv.esp32_delivery_browser --study <nowy_katalog_próby>`.
+Wymaga przygotowanych, odizolowanych narzędzi; nie przebudowuje się zamkniętych prób.
+**551 testów zaliczonych / 8 pominiętych**, lint i kontrole wyników przeszły.
+Te trzy kroki zamknięte do przeglądu; brak gwarancji odłączenia zasilania w środku
+zapisu, sprawdzenia fizycznej kamery/radia, TLS, usypiania/PV i aktualizacji modelu w terenie.
 
 2026-12-07: naprawa większej CNN zakończona: Conv/BatchNorm/ReLU, inicjalizacja
 Kaiming i AdamW z regularyzacją tylko macierzy wag; 115 074 parametry, RGB64.
@@ -502,6 +873,14 @@ Sekwencje: `artifacts/camera_pv_usability_sequences/20261206T215739158423Z_5dab5
 Wnioski: `artifacts/camera_pv_usability_temporal_review/20261206T215828204367Z_3fbec2192e/report.md`.
 
 ## Położenie miejsc i ruch kamery — pilot CPU
+
+Dla pilota własnej kamerki: jedna klatka w oryginalnej rozdzielczości, cztery
+narożniki każdego miejsca i stały numer. Współrzędne przenosimy z zaznaczonego
+zdjęcia do konfiguracji mapy; osobny edytor narożników pozostaje do przygotowania.
+Warto wskazać stałe fragmenty tła do dopasowania obrazu. Etykiety wolne/zajęte na
+innych, datowanych klatkach są osobnym odniesieniem do oceny klasyfikatora.
+Małe ruchy obsługuje poniższy prototyp; duża zmiana ustawienia lub zoomu wymaga
+ponownego sprawdzenia i przygotowania mapy. Nie dodano teraz zbierania danych.
 
 Zakres pierwszej implementacji: `alignment.py` przechowuje cechy ORB obrazu
 wzorcowego, dopasowuje je w jawnie zaznaczonym stałym otoczeniu i estymuje małą

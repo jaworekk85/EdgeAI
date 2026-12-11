@@ -22,6 +22,7 @@ htmlcov/
 .DS_Store
 Thumbs.db
 *.log
+/Ultralytics/
 
 # Proprietary integrations: do not make exceptions here
 /private/

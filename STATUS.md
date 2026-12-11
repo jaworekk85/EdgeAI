@@ -1,6 +1,6 @@
 # Current status
 
-Updated 2026-12-08. **The user accepted the CPU compression closure and CPU scopes
+Updated 2026-12-11. **The user accepted the CPU compression closure and CPU scopes
 of Phases 5 and 6. No milestone review remains pending for that scope.**
 [Documentation](docs/README.md) · [Code map](docs/research_framework.md) ·
 [History and evidence](docs/history.md).
@@ -19,13 +19,16 @@ of Phases 5 and 6. No milestone review remains pending for that scope.**
 
 ## Verification
 
+2026-12-11 pre-commit full regression: **650 passed, 8 skipped**; repository Ruff
+and whitespace checks passed. No training or additional model experiment started.
+
 Last prepared core regression: **271 passed, 2 Windows symlink skips**, including prepared
 ordinary/sustained/compression/adaptive/condition smoke. Follow-up input-identity,
 comparison and privacy checks: **47 passed, 2 skips**. Existing schema-2/3/4/5
 records and compression evidence remained readable. Lint and documentation links
 passed. Pilot protocols and local evidence paths are in [history](docs/history.md).
 
-2026-12-08 last full regression including applications: **488 passed, 8 skips**
+2026-12-10 last full regression including applications: **551 passed, 8 skips**
 (five opt-in prepared smokes, two Windows symlink tests and one opt-in browser test).
 Installed Edge headless annotation export/resume test: **1 passed**. Follow-up prepared
 ordinary/sustained/compression smoke: **3 passed**; existing schemas 2–6 read successfully.
@@ -44,6 +47,566 @@ cost scaling, ordered/private immutable studies and metadata-only new-view selec
 
 ## Limits and next work
 
+2026-12-11 user authorized a second, tiled vehicle-segmentation approach for unmarked
+parking, with PV-powered embedded operation an explicit requirement.
+[Frozen architecture](applications/camera_pv/segmentation_plan.json): one pretrained
+YOLO11n-seg, Ultralytics8.3.221, same five explored UFPR05 training-day frames from the
+old detector pilot. Full-frame320 versus28 sequential overlapping320px tiles per frame.
+No new fit, threshold search, ground calibration, gap-size decision or hardware change.
+Completed: `results/camera_pv_segmentation/20261211T162036170906Z_098c42c5e8`.
+Full/tiled mask-group counts7/35,8/53,4/6,8/38,9/52 are descriptive, NOT vehicle recall;
+duplicate fragments remain. Visual review finds many additional correctly outlined
+cars, but missed dark/distant cars and small false masks; unmasked pixels are not
+certified free ground. All raw masks retained, union never discards grouped fragments.
+Read-only review verifies145 source-call hashes,642 binary masks, all unions/grouping,
+frozen code/model/source identities and result completion:
+`artifacts/camera_pv_segmentation_review/20261211T162251227607Z_a16fba89da/report.md`.
+18 new focused tests passed (32 with the existing detector tests); Ruff passed.
+Checks include complete tile coverage, seam/coordinate behavior,
+duplicate constraints, lossless masks, immutable/provenance checks and lazy imports.
+CPU tiled calls total0.967–1.079s/frame (excludes decode/merge/output); process RSS
+peak353955840B is host-only.2876848 parameters; hypothetical INT8 nonbias/INT32 bias
+2903176B, all-INT16 parameters5753696B. Largest observed single feature tensor409600
+elements is NOT peak live RAM. Fused Conv2d/Linear nominal count1191265600MAC/tile,
+33355436800MAC/28-tile frame, excluding mask matmul/NMS and other processing.
+No quantized model/operator coverage, MCU memory/latency/energy or PV autonomy proof.
+Optional Ultralytics dependencies installed without changing existing Torch/NumPy/
+headless OpenCV; its opencv-python distribution-name requirement is satisfied here
+functionally by existing opencv-python-headless, not by an additional GUI install.
+Current classifier preserved. Scope complete, worker exited; stop for review.
+Follow-up discussion: numerical segmentation quality is still unmeasured; five
+visual examples cannot decide whether fine-tuning is needed. A proposed follow-up
+would first label a separate evaluation sample and measure missed/false vehicles
+and mask accuracy, with embedded INT8/memory/compute feasibility as a required gate.
+2026-12-11 user deferred that decision and requested commits/push only; no new run.
+
+2026-12-10 user authorized the proposed position-correction fix and test.
+[Architecture](applications/camera_pv/landmark_alignment_plan.json): VAL-selected
+railing/sign/curb regions, distributed forward/backward local point tracking,
+robust bounded transform and explicit failure/coverage. Calibrate only on original
+VAL, freeze final method before reused TEST. Known-motion and occlusion controls
+must pass before current INT16 classifier/contrast comparison. No CNN learning,
+per-TEST clean references, threshold fitting or hardware/energy claims.
+33 focused landmark/alignment/support tests passed; lazy imports and exhaustive
+map/reference transform direction tested. Initial VAL trial failed across exposure
+changes; its immutable evidence remains `artifacts/camera_pv_landmark_calibration/20261210T222752902772Z_18fa964054`.
+VAL-only revision replaces CLAHE by local mean/std normalization and reduces coarse
+tracking context to avoid neighboring cars. Final calibration passed20/20 cross-VAL
+cases, relative vertex-error p95=0.18875px, all synthetic reference controls and parking
+replacement/negative controls. `artifacts/camera_pv_landmark_calibration/20261210T223009210267Z_e1a347c13a`.
+Earlier incomplete preparations from implementation errors are preserved, not accepted evidence.
+Frozen trial completed: `artifacts/camera_pv_landmark_trial/20261210T223700067080Z_f7c9a1f8ad`.
+Frozen TEST geometry:98/120 frame conditions accepted (clean22/24, both shifts22/24,
+rotation+1deg19/24, rotation-1deg13/24). Relative synthetic vertex-error p95=0.28505px;
+this is not absolute field pose truth.22 rejections remain explicit unknowns:
+13 static-appearance mismatches,4 insufficient regions,3 localized support,2 too few tracks.
+Classifier comparison complete with unchanged current INT16 graph/cut: original,
+contrast only, geometry only, combined; all/common targets and full recall retained.
+All36000 prediction rows and15 baseline numerical controls verified. Alignment alone
+and alignment+contrast have zero false-free in these accepted cases. On the exact
+common targets: shift(-4,+4)3->0 false-free over2200 observations; rotation+1deg6->0
+over1900. Benefit is not solely from rejecting bad frames. Do not ignore availability:
+unknown counts per2400 are200(clean/either shift),500(rotation+1deg),1100(rotation-1deg).
+Full-population free found after alignment185,185,185,165,118 of199 respectively;
+this candidate is not an unconditional replacement for fixed geometry.
+Read-only provenance/cache/paired-metric audit, table and exact model-input/point-map figures:
+`artifacts/camera_pv_landmark_review/20261210T230004878595Z_edb9b141d1`.
+388 parent application/vendor source bindings checked during and after execution.
+Host median alignment time58.77ms includes RGB565 expansion/digest bookkeeping;
+not MCU latency/RAM or energy. No hardware port, training or promotion performed.
+Explicit accepted VAL bridge maps the noon tracking reference into the first-VAL
+coordinate system used by fixed ROI metadata; no TEST geometry calibrates it.
+Manual pause/checkpoints retained for future trials; completed runs cannot resume.
+Scope complete and worker exited. Stop for review; remaining issue is rejection/coverage,
+especially rotation-1deg, rather than total failure to estimate position.
+
+2026-12-10 user authorized brightness-preserving contrast correction, immediate
+quality test and CPU time/additional-memory accounting. [Architecture](applications/camera_pv/esp32_contrast_preserve_plan.json):
+one input-derived mean-preserving bounded RGB565 LUT, fused into ROI expansion;
+same399 VAL/2400 reused TEST, model/cut and prior nomination floors.16 VAL frame
+controls compare all100 fused ROI inputs against a full-frame reference. Cost
+separates setup/100-ROI preparation timing and traced host allocations from MCU
+RAM/time/energy, which remain unmeasured. No retraining or automatic promotion.
+33 focused brightness/contrast/checkpoint tests passed; lint passed. Completed:
+`artifacts/camera_pv_esp32_contrast_preserve/20261210T213624133472Z_7f6796303f`.
+RGB565 identity was verified exhaustively over65536 codes; random dark/neutral/bright
+samples preserve sampled mean within0.5 after quantization (or explicitly use identity).
+Manual pause/resume: `esp32_contrast_preserve pause/resume --study <study>`.
+All1600 VAL fused/reference ROI code comparisons passed. Host median matched
+setup+100-ROI preparation overhead3.842ms; retained lookup payload128 bytes.
+Traced setup peak257647 bytes and fused ROI peak152777 bytes are partial host
+Python/NumPy allocation measurements, not MCU RAM/energy. Coupled setup+100-ROI
+allocation check: peak257583 bytes vs baseline max157724, largest matched additional
+peak105014 bytes. NumPy payload tracking probe passed; native/Pillow/OS allocations,
+float input tensors/model/forward and already-held source frame are excluded.
+Frozen VAL verdict: not nominated (only clean free-recall floor fails:177->175/178,
+drop1.124pp vs1pp ceiling). Darker free found174/178 vs137/178 in prior fixed-pivot
+trial; false-free3->1. Low-contrast false-free10->1 at178/178 recall.
+Completed known TEST: low contrast28/227->0/197 false-free, free found199->197/199;
+darker3/201->0/198 with198/199 free found unchanged; clean0/195 unchanged;
+brighter0/196->0/197 with196->197/199 free found. All2400 targets classified per case.
+Better descriptive TEST results do not relax the frozen VAL floor or supply new
+independent/field evidence. Keep as a review candidate, no automatic adoption/training.
+All11196 paired rows,112 frame diagnostics, model/binary/grid/cut/cache identities,
+1600 fused/reference ROI controls verified. Maximum sampled mean error0.49324 byte;
+reviewed the earlier dark counterexample: new input restores the correct free decision.
+Audit, raw combined memory traces and exact before/fixed/new VAL image:
+`artifacts/camera_pv_esp32_contrast_preserve_review/20261210T214956230041Z_c248d59013`.
+Scope complete; no worker remains. Stop for review before further experiments/integration.
+
+2026-12-10 user accepted one contrast-preprocessing candidate and evaluation,
+without further training. [Bounded architecture](applications/camera_pv/esp32_contrast_plan.json):
+RGB565-acquired frame, valid-pixel luminance histogram over the fixed VAL parking
+envelope, shared bounded RGB contrast LUT before masking/bilinear96; original
+selected INT16 graph/cut. Four light conditions on399 VAL, frozen verdict, then
+the same2400 known TEST targets for diagnosis only. No parameter search, threshold
+fitting, replacement data, firmware integration or automatic promotion.
+25 focused contrast/checkpoint/recovery/lazy-import tests passed; lint passed. Completed study:
+`artifacts/camera_pv_esp32_contrast/20261210T204958526631Z_6aa3613451`.
+Manual pause/checkpoints retained (`esp32_contrast pause/resume --study <study>`).
+VAL verdict frozen: NOT nominated. Low-contrast false-free10->0 at unchanged178/178
+free recall, but darker free found178->137 and clean177->173 fail the preregistered
+quality floors. Brighter unchanged.40/41 darker free misses are in05:55/18:03 frames.
+Known TEST: low contrast28/227->1/198 false-free(12.335%->0.505%), free found199->197/199;
+darker3/201->0/197, free found198->197/199; clean0/195 unchanged; brighter0/196->1/197,
+free found196/199 unchanged. Model/binary/grids/cut identical; no training or promotion.
+VAL failure still stands despite useful TEST improvement; full-time correction is not accepted.
+11196 paired rows,112 frame diagnostics,24 numerical probes and all model/cache/input
+bindings verified;7997 new inferences +3199 verified baseline-input cache hits.
+Closure audit and visually reviewed exact VAL model inputs:
+`artifacts/camera_pv_esp32_contrast_review/20261210T210847602256Z_af94c130bd`.
+CPU filter timings are not MCU time/energy/memory evidence; reused synthetic TEST
+is not independent field validation. Scope complete; stop for review. A possible next
+trial would preserve scene brightness during contrast enhancement, not add weights;
+this direction is a proposal only, not authorization for another run.
+
+<!-- esp32-recovery-progress -->
+All three authorized robustness steps complete. Training: `artifacts/camera_pv_esp32_recovery/20261210T185448755008Z_f57fbe8cc3`; reserved-day confirmation and fixed-reference camera correction: `artifacts/camera_pv_esp32_recovery_followup/20261210T200601533653Z_4320098f4c`. Results require review; no automatic promotion. Stop here.
+<!-- /esp32-recovery-progress -->
+
+2026-12-10 user authorized three NEW steps consecutively: inspect errors/confidence,
+one harder-augmentation INT16 continuation, then present-model camera correction.
+[Architecture and bounded recipe](applications/camera_pv/esp32_recovery_plan.json).
+This explicitly authorizes proceeding through all three, recording each boundary;
+the former network/full-queue stress step remains outside this sequence.
+Step1 complete: exact clean/stressed inputs visually reviewed and input hashes
+reproduced for six highest-confidence false-free examples. Cars remain visible;
+low-contrast errors include8/67 scores>=0.99, maximum0.999670. These are uncalibrated
+softmax scores, not evidence that confidence thresholding alone fixes the problem.
+`artifacts/camera_pv_esp32_error_review/20261210T182939205086Z_7c4c571f8b`.
+No TEST example was added to training. Step2 uses original2398 TRAIN identities
+(1199 local/1199 clean replay), original399 VAL and unchanged INT16 grids/cut.
+One two-epoch recipe, epoch0 eligible, selection on preregistered stressed VAL
+with clean-quality floors. A corrected-native TRAIN gradient probe passed; a
+disposable model with nonempty AdamW state proved exact partial-gradient restore
+and identical next optimizer step, without changing its source model:
+`artifacts/camera_pv_esp32_recovery_checkpoint_probe/20261210T184533939354Z_0abb023549`.
+36 focused recovery/alignment/pause tests passed. User clarified that "przycinanie" meant darkening:
+TRAIN augmentation has dx=dy=0 (no crop/translation); light, contrast and +/-1deg
+rotation remain. Revised frozen study:
+`artifacts/camera_pv_esp32_recovery/20261210T185448755008Z_f57fbe8cc3`.
+Completed both epochs; epoch2 selected on VAL, with epoch0/1 also eligible.
+All19200 paired retrospective TEST predictions completed, original fixed cut.
+False-free fraction among reported-free: clean0.505%->0% (free recall98.995%->97.990%),
+darker7.907%->1.493%, low contrast25.283%->12.335%, rotation+1deg7.177%->3.046%.
+Contrast remains above the original1% ceiling; no automatic promotion.
+Sequential continuation queue completed (manual pause support retained):
+`artifacts/camera_pv_esp32_recovery_queue/20261210T190230218711Z_bc163ca35a`.
+Followup completed: `artifacts/camera_pv_esp32_recovery_followup/20261210T200601533653Z_4320098f4c`.
+Reserved2012-11-07 day has394/400 unlabeled targets; only6 labeled occupied remain,
+zero labeled free, so it cannot confirm risk/recall independently. No replacement sampling.
+Fixed-VAL reference alignment rejected all120 frame/condition pairs for insufficient
+matches; all corrected predictions are unknown (0% coverage). VAL synthetic controls
+also fail one rotation via localized features. No successful camera correction shown.
+All three authorized steps are closed; stop for review before new experiments.
+Read-only closure/count/hash/INT16/paired-identity audit:
+`artifacts/camera_pv_esp32_recovery_review/20261210T204202880699Z_8ca969af55`.
+VAL-only disposable exporter preflight passed on a new training checkpoint:
+53/53 matrices remain INT16 and source graph hash stayed unchanged.
+`artifacts/camera_pv_esp32_recovery_export_probe/20261210T190409296848Z_6ccd9df7a0`.
+This verifies file conversion, not native MCU execution of the new weights.
+The reserved four-frame holdout has now been decoded only after frozen selection.
+Earlier preparation `20261210T184719875728Z_67a723bbef` was never started and
+`20261210T185218255146Z_cb74ba3ee0` stopped after399 baseline VAL predictions
+because bank rows lacked weather metadata. Corrected raw-metadata binding has a
+regression test; both old runs are preserved and superseded, do not resume them.
+
+2026-12-10 user authorized point2: light/motion stress on the same2400 PUCPR
+targets and both fixed640/1280 preparations. [Plan](applications/camera_pv/esp32_conditions_plan.json).
+Completed study: `artifacts/camera_pv_esp32_conditions/20261210T105108551886Z_f53f212dd6`.
+Clean control plus brightness0.7/1.3, contrast0.7, shifts(+4,-4)/(-4,+4) pixels
+and rotations+/-1 degree, in original1280 coordinates. Fixed VAL geometry/model/cut;
+no alignment correction, fitting or deployment. Invalid-source border support gives
+unknown; report coverage and free recall against all original targets. Same reused
+days and synthetic image-plane transforms are diagnostic, not new independent/field evidence.
+16 baseline input/logit probes passed before work.12 focused tests passed, including
+partial-batch pause/resume without repeated examples, corrupt/overlapping checkpoint
+refusal, concurrent-worker exclusion, session-scoped pause and immutable completion.
+All16 cases completed2400 targets each:38400 evaluated rows,33600 stress inferences
+plus16 numerical controls,4800 clean rows reused only after verified identity.
+No unknown/border exclusions in this chosen small-motion sample.1280 false-free:
+clean1/198(0.51%), darker17/215(7.91%), lower contrast67/265(25.28%), shift(-4,+4)
+7/203(3.45%), rotation+1 degree15/209(7.18%).640 lower contrast34/232(14.66%):
+larger resolution does not uniformly improve robustness. Both have zero false-free
+for shift(+4,-4), so direction matters; no camera correction was evaluated.
+These are fractions among reported-free targets, not error rates among all2400.
+Same limited reused images; no field/generalization guarantee or automatic promotion.
+Independent model/grid/cut/count/paired-identity/cache-origin/completion audit passed:
+`artifacts/camera_pv_esp32_conditions_review/20261210T114250792876Z_b375320a2f`.
+User chose manual pause only; no timer was installed and this run finished without
+pausing. Its worker exited and results are sealed; do not resume this completed study.
+The tested pause/resume CLI remains available for future studies, with live controls
+outside immutable results and partial-batch flush on a cooperative pause.
+Point2 scope complete; stop for review. Point3(network/full-queue/reset stress)
+remains pending. Lighting/contrast and fixed-ROI motion sensitivity remain unresolved
+for unattended occupancy-status reporting.
+
+2026-12-10 user accepted follow-up1 confirmation: unchanged current640 and
+bilinear1280 on unused PUCPR days, plus a bounded native1280 MCU feasibility probe.
+[Architecture and limits](applications/camera_pv/esp32_validation_plan.json).
+Frozen metadata-only selection:2012-10-05 Cloudy,10-09 Sunny,10-23 Rainy;8 frames
+per day in08:00-16:00, all unused weekdays.24 frames/2400 paired targets, no
+duplicate/date overlap or exclusions. Fresh CPU study completed in42.7 minutes:
+`artifacts/camera_pv_esp32_fresh/20261210T025304030930Z_f22ea3b54d`.
+Current640: false-free2/197(1.02%), free recall195/199(97.99%).1280:
+false-free1/198(0.51%), recall197/199(98.99%); fixed-cut accuracy99.75% vs99.875%
+(argmax99.75% vs99.833%).Cloudy remains1/83(1.20%) in both: original<=1% weather
+gate fails;1280 passes Sunny/Rainy, current640 only Sunny.199 free/2201 occupied;
+one day per weather is limited correlated same-site confirmation. No promotion,
+refit/training or new-site/future-date claim. CPU priority change logged within run;
+host timings are not performance comparisons or MCU timing.
+Native port matches Pillow on nine synthetic size/identity/downsampling cases.
+Native1280 replay completed:16/16 input CRC/output pairs match, self-test ESP_OK,
+two JPEGs75059/147985 B delivered with byte-identical503 retry. PSRAM peak4704280 B
+(4.49MiB), min free3684328 B; internal8-bit min free94871 B, min largest block31744 B.
+Two drained-cycle PSRAM observations equal; internal free differs by8 B.
+`artifacts/camera_pv_esp32_candidate/20261210T030523156049Z_58c7c4994f`.
+The virtual sensor's1MiB part buffer prevents claiming actual1280 capture here;
+native replay explicitly bypasses sensor capture. Test firmware7588208 B includes
+3686400 B artificial image fixtures and uses a larger test app partition; durable
+1280 queue/production flash layout, physical sensor/board/RF/time/energy remain unverified.
+Independent model/cut/paired-count/overlap/completion audit:
+`artifacts/camera_pv_esp32_validation_review/20261210T031022282941Z_c6d7c7a650`.
+34 focused tests passed; source result hashes and all pooled counts verified.
+Earlier-plan item2(camera motion/lighting) and item3(harder delivery failures)
+remain pending; no item4. This accepted follow-up1 scope is complete; stop for review.
+
+2026-12-10 user authorized next milestone: compare current640/nearest against640/bilinear
+and1280/bilinear, unchanged model/cut, CPU-only, no training or deployment.
+[Bounded plan](applications/camera_pv/esp32_preprocessing_plan.json).
+CPU comparison completed in31 minutes:
+`artifacts/camera_pv_esp32_preprocessing/20261210T015016852352Z_c58c42203f`.
+399 VAL targets per variant preceded all TEST predictions; unchanged threshold,
+VAL-only100-slot calibration, no additional exclusions. Existing6017-target baseline
+reused after exact spread-out input/logit probes. On reused TEST, current640:
+accuracy98.80%, false-free8/1705(0.47%), free recall95.61%; bilinear640:
+98.49%,2/1650(0.12%),92.85%; bilinear1280:99.65%,4/1759(0.23%),98.87%.
+Predeclared VAL ranking retained current640 (0 false-free, recall98.31%);1280 had
+1 false-free/177 predicted free and recall98.88%. Do not replace the VAL nominee
+using TEST:1280 is a promising descriptive result requiring independent data.
+16 focused tests and new-module lint passed; completion hashes and all six pooled
+confusion matrices independently verified. No training, threshold refit or deployment.
+1280 MCU implementation/RAM were outside this first comparison; see follow-up above.
+Physical1280 acquisition and energy remain unverified.
+This accepted milestone is complete; stop for user review.
+
+2026-12-09 user authorized steps1,2,3 consecutively: full existing TEST replay of
+deployed preprocessing, durable/deduplicated native delivery, then200-cycle emulator
+soak. [Bounded architecture](applications/camera_pv/esp32_followup_plan.json).
+Stage1 completed:6017/6017 targets,72 source frames, fixed100-slot VAL calibration,
+no new exclusions. Accuracy99.52% ->98.80%; fixed-cut false-free6/1751(0.34%) ->
+8/1705(0.47%); free recall98.31% ->95.61%. All weather groups still meet the frozen
+empirical rule. Same model/grids/cut; no training or refit. Resolution, sampling and
+fixed calibration changed together, not a causal isolation of each component.
+Study `artifacts/camera_pv_esp32_pipeline_quality/20261209T212534344788Z_62f86d7a08`.
+2026-12-10 stage2 completed:6 captures durably accepted/acknowledged,6 unique SQLite
+records after3 injected503 responses,1 committed-but-lost reply and2 native resets
+(after enqueue / after receipt before deletion). NVS IDs and SPIFFS pending records
+survived both resets;2 duplicate receipts, no duplicate records or missing accepted
+images. All input/output probes exact. Peak pending2 records/71905 B; PSRAM peak
+2959008 B, minimum free5429600 B; internal8-bit minimum free74691 B after repair.
+Study `artifacts/camera_pv_esp32_delivery/20261210T002458780567Z_66ae1c449e`.
+Stage3 completed:200 captures over two repeating scenes,200 unique SQLite records,
+all accepted/acknowledged, no input/output drift. Ten-capture server outage,
+33 HTTP503 responses,1 lost reply,2 duplicate acknowledgements and2 native resets.
+Maximum pending11 records/382910 B. Predeclared heap gate passed after20 warmup
+cycles: internal free range136 B, end mean free increased22.4 B; PSRAM range0 B.
+PSRAM peak2959008 B, minimum free5429600 B; internal8-bit minimum free74599 B.
+No physical/RF/energy claim, hard-power-loss guarantee, TLS or queue-saturation proof.
+Full regression551 passed/8 skipped;11 focused calibration/receiver/native-lifecycle
+checks passed, lint passed. All three accepted steps complete; stop for review.
+First stage3 attempt stopped at capture77:77 accepted images delivered, then a short
+flash write before accepting the next image. Default SPIFFS GC reclaims at most10
+4KiB blocks per write, less than one48476 B image once erased blocks are exhausted.
+Failure preserved at `artifacts/camera_pv_esp32_soak/20261210T000802066334Z_b987341e23`.
+Repair: unbuffered2048 B writes; blank detection scans the entire partition before
+allowing first-use format. Six-cycle recovery and full200-cycle repeat passed,
+same model/data/gates. Repeat `artifacts/camera_pv_esp32_soak/20261210T003130288194Z_76f97fdb18`.
+Reusable prepared-project CLI produces byte-identical tested firmware sources;
+completed-study build refusal verified before loading optional SDK tools.
+Independent quality-count/source/library/template audit and queue/heap plot:
+`artifacts/camera_pv_esp32_followup_review/20261210T011152459835Z_756e53a62a`.
+User-requested Pylance exclusions saved in ignored local `.vscode/settings.json`;
+source/test directories remain enabled. No purchase, deployment or new training.
+
+2026-12-09 user accepted numerical diagnosis and authorized integrated camera,
+MCU preprocessing and radio test, including occasional image delivery for later
+local adaptation. [Architecture and bounded plan](applications/camera_pv/esp32_system_plan.json).
+Completed; stop for review. Two original public parking frames resized640x360
+and fed to virtual OV2640. Native RGB565 acquisition, calibrated ROI96 nearest
+sampling/polygon mask/normalization, unchanged INT16 model and fixed cut.
+Both frame/input CRCs and output pairs exactly match the corrected CPU reference;
+embedded self-test passes. Native Wi-Fi/IP/HTTP delivered statuses and software
+JPEGs23341/48476 B to loopback gateway. Injected503 retried with identical bytes.
+PSRAM peak2959148 B(2.82MiB), minimum free5429460 B; internal8-bit heap peak235268 B,
+minimum free77119 B. Firmware3964640 B. Cycle-end heap free equal across two cycles.
+Local SQLite collection and hashed image/metadata index created; labelsNULL,
+predictions separate, no training or threshold fit. No new accuracy assessment:
+this bounded640x360 nearest-neighbor pipeline differs from training preprocessing.
+Study `artifacts/camera_pv_esp32_system/20261209T210227011099Z_3c0ebcae4c`.
+Earlier build/harness/runtime failures preserved separately. Driver enable starts
+streaming: fixtures must precede enable; each cycle re-enables after stop. Literal
+IP destinations require omitting relay DNS-host allowlist; loopback bind, token,
+local origin and port8070 restrictions retained. No vendor/kernel changes.
+Physical sensor/OV3660/pins/RF/power, camera registration, TLS, durable offline
+queue/reset recovery and sleep/PV remain unverified. Only one HTTP503 retry in RAM,
+not an outage/long-run test. Future adaptation should collect reviewed labels and
+train on a computer/gateway; no on-device training implemented.
+Verification:10 focused tests, full suite540 passed/8 skipped; lint, whitespace and
+93 local documentation file links passed. Original model-only, aligned and both
+failed integration completion manifests revalidated; accepted study sealed with
+raw UART, receipts, images, database, firmware and source snapshots.
+
+2026-12-09 user authorized diagnosis of the ESP32-S3 numerical discrepancy.
+[Plan](applications/camera_pv/esp32_numeric_plan.json): completed; stop for review.
+Cause isolated to CPU reference:40-bit biases rounded in float32 before promotion,
+whereas export promotes before rounding. First divergence node_Conv_455/getitem_27,
+channel26: bias-15372348 versus exported-15372349; all27 LUT tables identical.
+[Corrected reference](applications/camera_pv/esp32_reference.py) promotes bias copies
+before rounding; original graph, learned parameters, grids and threshold unchanged.
+All32 original native outputs now match CPU exactly, without changing tolerance.
+Repeated native ESP-IDF5.5.2/ESP-DL3.3.14 program in ESP-EMU1.4.0 passes all32 outputs,
+argmax/fixed-cut decisions and embedded self-test. Only two bytes of embedded
+expected-test output metadata changed; all network/input bytes unchanged.
+Retrospective CPU replay VAL399/TEST6017 changes no argmax or fixed-cut decisions;
+TEST remains99.52% accuracy,6/1751 false-free(0.34%), Rainy4/579(0.69%). No training,
+threshold refit or new independent-test claim; native parity covers32 VAL probes.
+PSRAM peak2239148 B, minimum free6149460 B; internal8-bit heap peak144364 B,
+minimum free227679 B. Corrected diagnostic firmware4979584 B includes1769472 B
+probe inputs. Camera, MCU preprocessing/registration and radio remain excluded;
+physical-board memory fit, time and energy remain unverified. Next proposed scope:
+bounded virtual-camera/crop/normalization/local-gateway integration and combined
+heap ledger, with physical sensor/RF/power explicitly deferred to hardware.
+Review `artifacts/camera_pv_esp32_numeric_review/20261209T195311984803Z_ce196e1175`.
+Repeat `artifacts/camera_pv_esp32_aligned/20261209T192604328112Z_c677ac4db5`.
+Original failed32-probe study remains immutable:
+`artifacts/camera_pv_esp32_emulator/20261209T171940294321Z_2c11ebc70c` (17 mismatches,
+maximum202 codes; initial missing-ROM harness fault and setup failures retained).
+Tools remain isolated; main environment unchanged. No purchase/deployment launched.
+Wide-bias regression:2 new tests passed; full suite530 passed/8 skipped, lint and
+87 local documentation file links passed. All five diagnosis/replay/review
+completion manifests revalidated without modifying original completed studies.
+
+2026-12-09 user authorized one short full-INT16 fine-tune and asked about hardware
+transfer. [Plan](applications/camera_pv/esp32_int16_qat_plan.json). Completed:
+same native source, fixed repaired grids and high-precision vendor CPU reference;
+exactly2 epochs, original2398 TRAIN only, lr5e-6 and seeded existing augmentation.
+TRAIN-only backward probe passed without a weight update; fixed master ranges
+enforced after each update. Source epoch0 included in VAL-only selection. Selected
+full VAL logits survived serialization exactly; separate CAL1799 cut0.6714705667356973
+completed before retrospective paired6017 TEST comparison. Six focused tests and
+full regression525/8 passed; lint passed.
+Protocol `artifacts/camera_pv_esp32_int16_qat_protocol/20261209T114628431486Z_981d53c788`.
+Run `artifacts/camera_pv_esp32_int16_qat/20261209T114641365936Z_2fbb49390e`:
+VAL accuracy98.50% ->99.25% ->99.50%; source6 false-free decisions ->3 ->2.
+Epoch2 selected; zero range projections required in either epoch. TEST argmax
+accuracy99.52% versus99.14% before QAT. Threshold policy6/1751 false-free (0.34%),
+free recall98.31%; Cloudy1/812 (0.12%), Rainy4/579 (0.69%), Sunny1/360 (0.28%).
+All three weather groups meet the frozen empirical rule on this reused dataset.
+Native binary2075232 B, all53 weighted matrices INT16. Independent audit confirms
+fixed grids/ranges at all checkpoints, source preservation, selection/VAL/CAL/pairing
+and pooled/weather/day metrics. All53 serialized bias vectors match ordered rounded
+masters exactly, all53 weight-code multisets match; no clipping in106 parameter
+tensors. Weight layout and board arithmetic are not independently validated.
+Review `artifacts/camera_pv_esp32_int16_qat_review/20261209T122106885019Z_38dfb126eb`.
+Initial attempt stopped before any completed epoch: a combined previous-predictions
+document was loaded before fitting, though only its VAL part was used. Preserved
+aborted run and exact code/plan snapshots; restart uses a separately bound VAL-only
+view, with previous TEST predictions deferred until after the completed CAL decision.
+Incident `artifacts/camera_pv_esp32_int16_qat_incident/20261209T114551479305Z_d70b8c4890`.
+No new data, independent fresh-test claim, TEST-driven selection, firmware/board-fit/
+energy claim or automatic promotion. Trial closed; stop for review. Proposed next
+phase: native firmware build and memory/embedded-probe checks, then numerical and
+whole-node energy measurements on the physical board. No further work launched.
+
+2026-12-09 user authorized one full-INT16 trial. [Plan](applications/camera_pv/esp32_int16_plan.json).
+Completed: same true-master float source and512 original TRAIN inputs, all53
+weighted operations INT16, native range guard, pinned vendor high-precision INT16
+CPU reference. No new training or recipe search. VAL399 accuracy98.50%; separate
+CAL1799 cut0.9332485355665554 frozen before retrospective same6017 TEST comparison.
+TEST argmax accuracy99.14% versus published CPU source99.48%. Threshold policy:
+14/1735 false-free indications (0.81%), free recall96.96%; Cloudy4/802 (0.50%),
+Sunny1/356 (0.28%), Rainy9/577 (1.56%). Rainy fails the frozen <=1% rule;
+no deployment promotion or automatic threshold refitting on TEST.
+Native binary2075232 B, all53 weighted matrices INT16 verified from actual file.
+Serialized VAL logits exact, parameters/source unchanged, repaired biases exact;
+independent cut/role/paired pooled-weather-day metrics audit passed.
+Protocol `artifacts/camera_pv_esp32_int16_protocol/20261209T112200110598Z_463ca9de8b`;
+study `artifacts/camera_pv_esp32_int16/20261209T112212016052Z_c0e387c598`;
+review `artifacts/camera_pv_esp32_int16_review/20261209T113716424271Z_30cded547f`.
+Full regression519/8 and lint passed. Both precision and vendor simulation reference
+changed; no isolated cause of previous failures established. Hardware RAM/firmware/
+energy remain unverified. The subsequent bounded fine-tune is recorded above;
+this earlier untrained variant remains the native baseline.
+
+2026-12-09 user authorized proceeding with the bias-range correction and paired
+quality check. [Plan](applications/camera_pv/esp32_bias_repair_plan.json).
+Completed: restore the prior initial native graph (before failed QAT), enlarge
+only overflowing activation roots by the smallest parameter-derived power-of-two
+factor, and refresh coupled bias products. Weights/widths/policies/offsets unchanged;
+no new scale fitting or label-driven choice. Same VAL/CAL/retrospective TEST roles;
+one optional short3-epoch QAT only if the existing VAL trigger fires. Six focused
+range/shared-consumer/idempotence/invalid-input tests passed. No hardware/energy claim.
+Protocol `artifacts/camera_pv_esp32_bias_protocol/20261209T104149068637Z_29e55c343b`;
+run `artifacts/camera_pv_esp32_bias_repair/20261209T104200973370Z_14320a8f4e`.
+Exactly one activation root enlarged by2048, with its coupled bias product;5 alias
+configurations changed, all weights/policies/widths unchanged. Binary bias exponent
+-49 -> -38; all16 decoded binary biases now equal the actual master values exactly.
+Initial VAL accuracy46.12% (BA51.30%): correction alone does not recover quality;
+the authorized3-epoch QAT triggered. VAL accuracies59.40/57.89/62.66%; epoch3
+selected. No feasible CAL cut. Same6017 retrospective TEST accuracy61.99%, compared
+with72.01% for the previous native attempt and99.48% for the published CPU source.
+The representation bug is fixed, but this recipe worsens quality and is rejected.
+Review: `artifacts/camera_pv_esp32_bias_review/20261209T110717769812Z_f669a5f8d0/`.
+Parameter-only guard reproduced exactly, every bias remains representable through QAT,
+fixed repaired grids/selection/CAL/pairing verified; all16 selected binary biases
+equal the actual masters. Full regression514/8 and lint passed. Original preserved.
+The subsequent full-INT16 check is recorded above; the mixed recipe remains rejected.
+
+2026-12-09 user authorized one ESP32-native INT8/INT16 conversion and quality check,
+with one short fine-tune if required. [Plan](applications/camera_pv/esp32_native_plan.json).
+Restore actual local master weights; same six Conv ancestors and their intermediate
+operations use INT16, remainder INT8 with native symmetric per-tensor power-of-two grids.
+512 original TRAIN inputs fit scales; local VAL selects initial or up to3 short
+QAT epochs if BA drops by more than0.5pp. Only afterward fit a separate CAL cut and
+reuse the old coverage TEST retrospectively. Two CPU threads; no source overwrite,
+extra recipe, fresh-test claim, hardware fit, firmware compilation or energy measurement.
+Completed, rejected for deployment. Protocol
+`artifacts/camera_pv_esp32_native_protocol/20261209T100200576212Z_9f35bb64b6`;
+study `artifacts/camera_pv_esp32_native/20261209T100217992254Z_fe9bc1452b`.
+Native binary1102960 B, exactly6 weighted INT16/47 INT8 confirmed from binary.
+Initial VAL accuracy47.37% (BA52.32%); QAT epochs1/2/3 accuracy55.64/68.17/69.42%.
+Epoch3 selected by local VAL only; source VAL accuracy99.75%, float-master control99.00%.
+Grids stayed fixed and serialized selection reproduced VAL exactly. No feasible
+CAL cut; same6017 retrospective TEST inputs give native72.01% versus source99.48%.
+No usable native operating policy, no promotion, firmware build, hardware fit or energy claim.
+Concrete range diagnostic: `node_conv2d_3` has16 bias values in[-1.138,1.359],
+but its native40-bit bias scale2^-49 permits only about +/-0.0009766; all16 clip,
+also after QAT. A deterministic input-range correction is proposed, not applied.
+This trial also changed the remaining INT8 grids; it does not isolate FP32->INT16.
+Review: `artifacts/camera_pv_esp32_native_review/20261209T102339068592Z_c8d45bc3bc/`;
+diagnostic: `artifacts/camera_pv_esp32_native_diagnostic/20261209T101540135404Z_56214de50f/`.
+Original source/true-checkpoint roundtrip, roles/pairing, cut/selection metrics,
+fixed grids, native matrix types and248 vendor source files independently verified.
+Two new master/prefix tests passed; full508/8 and lint passed. Stop here for review.
+
+2026-12-08 user authorized an ESP32-S3 compatibility/import/export check of the
+current locally adapted model. Completed [diagnostic](applications/camera_pv/esp32_compatibility.py):
+`artifacts/camera_pv_esp32_compatibility/20261208T215909571983Z_c36d422409/`.
+ESP-PPQ1.3.12 and dependencies isolated under ignored artifacts; main venv unchanged.
+Exact412-node QDQ graph parses, but both CPU tracing and debug-only export fail at
+`classifier.bias_DequantizeLinear` (no backend implementation). No deployable .espdl;
+native firmware build not attempted, ESP-IDF/compiler unavailable locally.
+Six protected FP32 Conv also lack ESP-DL float kernels. All184 scale tensors are
+non-power-of-two;94 are per-channel,89 zero-point tensors nonzero. S3 ESP-DL uses
+per-tensor symmetric power-of-two grids: existing quality results cannot transfer
+unchanged to a newly quantized export. No new quantization, fitting or data evaluation.
+Source bytes unchanged. Static unfused graph tensor estimate4121256 B plus1070572 B
+initializers, not MCU peak/fit evidence; runtime/scratch/camera/radio excluded.
+Three focused precision/shared-branch/dynamic-shape tests and lint passed.
+ESP32-S3 remains an unverified candidate, not an approved production target.
+Proposed next scope: one native-grid INT8/INT16 export and quality check before
+purchase; not launched. Stop here for review; no hardware/energy measurement.
+
+2026-12-08 user accepted the local adaptation result and authorized the proposed
+broader occupied-condition check. Evaluation-only [plan](applications/camera_pv/local_coverage_plan.json);
+completed, protocol `artifacts/camera_pv_local_coverage_protocol/20261208T204904030732Z_57988fe568`.
+Two models/three policies frozen from the local trial; no training or refitting.
+Metadata-only first two fresh weekdays/weather after Oct12: Rainy Oct25/26,
+Sunny Oct29/30, Cloudy Oct31/Nov08. Twelve uniform frames/day in10:00-16:00;
+72 frames,6017 labeled targets;1183 unlabeled exclusions,1180 of them on Oct30.
+That day has only20 occupied labels/no free examples: day-level risk/recall is
+unassessable. Five other days have both classes; no replacement/resampling.
+All three weather groups meet fixed class coverage (at least200/class,20% occupied).
+Parent global cut:0/810 false-free,45.63% free recall; parent local5/1598,89.75%;
+adapted local7/1754 (0.3991%),98.42%. Adapted risk/recall passes all weather groups
+and five assessable days. Argmax accuracy98.21% ->99.48%. Daytime weekdays only;
+72 correlated frames do not establish all-hours/field readiness or a risk guarantee.
+All22 historical dates/exact inputs excluded, all28 dates now inspected. Immutable
+model/cut identities, metadata selection and all group metrics independently rechecked.
+Report: `artifacts/camera_pv_local_coverage/20261208T205121470813Z_4427952952/`;
+audit: `artifacts/camera_pv_local_coverage_review/20261208T205230009159Z_cc1fabb405/`.
+Four focused tests, full503/8 and lint passed. No training/hardware work added;
+stop after this completed check for review.
+
+2026-12-08 one authorized local PUCPR adaptation trial completed and reviewed.
+[Plan](applications/camera_pv/local_adaptation_plan.json), protocol
+`artifacts/camera_pv_local_protocol/20261208T191445356054Z_887ceea6a5`.
+1199 target TRAIN crops +1199 original-TRAIN replay; VAL399, CAL1799, TEST3600.
+Chronological whole-day roles: TRAIN Sep15/17/18, VAL Sep19, CAL Sep20/21/28,
+TEST Sep29/Oct11/12. Excluded12 old dates; all22 dates are now inspected.
+Three CPU epochs, selected2 by local VAL; FP32 prefix/grids unchanged, ONNX1171937 B.
+Same fresh TEST: original global cut free recall44.54%, threshold-only local88.42%,
+adapted+local98.77%. False-free counts0/1265,0/2511,2/2807 respectively (last0.0713%).
+Argmax accuracy95.11% ->99.06%; no observed loss on old UFPR VAL (not selection).
+Only36 full test frames/3days;759/760 occupied crops belong to the rainy day.
+Sunny/cloudy test dates are almost entirely empty: occupied-condition coverage
+remains insufficient. This is a seen-site result, no global promotion/field claim.
+Review: `artifacts/camera_pv_local_review/20261208T191813373256Z_cad46831c0/review.json`;
+assessment: `artifacts/camera_pv_local_assessment/20261208T191721439605Z_014d8dd0cc/`.
+Pre-optimizer repair retained exact frozen data and old source snapshots; immutable
+ONNX SHA proves identical warm start. Six focused tests, full499/8 and lint passed.
+The accepted follow-up is the frozen-policy coverage check above.
+
+2026-12-08 user authorized launching mixed QAT on CPU while another task uses GPU.
+Completed: [plan](applications/camera_pv/mixed_qat_plan.json), protocol
+`artifacts/camera_pv_mixed_qat_protocol/20261208T143207820656Z_70bf34064a`.
+One 3-epoch trial, 2 CPU threads with below-normal priority and affinity4/6;
+no CUDA model allocation. Host snapshot: 10.8 GiB available RAM / 31.7 GiB total;
+GPU independently busy. CPU/RAM/power/cooling remain shared; no isolation claim.
+Keep the FP32 prefix and all grids frozen; learn only INT8/bias master copies.
+Full master/optimizer/RNG state before every export; actual ONNX VAL selection,
+then separate calibration/test. Initial gate failed before any optimizer step:
+untouched mixed source optimized/unfused logits differ by 0.665272, same decisions.
+Exact unsuccessful source/protocol snapshots retained in
+`artifacts/camera_pv_mixed_qat_initial_diagnostic/20261208T142744099569Z_448a8c21c2`.
+Corrected export proof: every code agrees with actual masters by independent
+NumPy arithmetic; graph, grids and FP32 prefix stay unchanged; round-trip exact.
+Backend rounding retained as diagnostic, not export fidelity/quality acceptance.
+Strict-resource-JSON correction also preceded any optimizer step; exact prior
+sources retained in `artifacts/camera_pv_mixed_qat_preflight_fix/20261208T143158429114Z_4dd22e995a`.
+Five focused tests passed for frozen prefix/grids, real learning/master export,
+tamper detection, seeded augmentation and CPU limits.
+Three continuous epochs completed; selected epoch3. Worst/mean-camera VAL BA
+94.57/95.58% -> 99.37/99.57%. Prefix/scales remain bit-identical; published
+checkpoint reproduces ONNX byte-for-byte. 919722 trainable master parameters;
+928162 inherited whole-architecture parameters include the frozen prefix/BN
+source accounting and must not be replaced by the trainable-only count.
+Separate calibration now passes all 11 cameras at cut 0.99514157515593.
+Retrospective test, same 25365 inputs: UFPR04 99.30%, UFPR05 99.01%, PUCPR 97.31%,
+CNR pooled 99.09%. Risk/recall at frozen cut pass CNR01-09 and UFPR04/05; PUCPR
+fails: false-free 1.27%, free recall 42.81%. Pooled CNR risk 0.071%, recall 85.16%.
+ONNX 1171937 B; 2240 FP32 / 910920 INT8 matrix elements, 24 QLinearConv + 1 QGemm/probe.
+New paired one-core CPU means FP32/mixed-QAT 0.595/1.942 ms; medians 0.549/1.787 ms,
+768 observations/model, affinity4/6 before timing pins one core. Other GPU task
+continued; no claim of isolated host resources or savings on MCU.
+Review: `artifacts/camera_pv_mixed_qat_review/20261208T145340150282Z_2c4ba53c9e/report.md`.
+Full regression 493 passed / 8 skipped; lint passed. No automatic promotion or
+fresh generalization claim; stop for review before further training/hardware work.
+Parking-map guidance: reference-frame slot polygons/IDs are separate from
+time-stamped free/occupied labels; existing alignment handles bounded small image
+motions only. No annotation UI or field-data collection added in this scope.
+
 2026-12-08 user authorized commits/push and one mixed-precision follow-up.
 Previous accepted work committed/pushed as `6b5a284`. Follow-up complete:
 [plan](applications/camera_pv/mixed_precision_plan.json), protocol
@@ -61,7 +624,8 @@ Review: `artifacts/camera_pv_mixed_precision_review/20261208T140003593628Z_1eeb6
 Calibration diagnosis: `artifacts/camera_pv_mixed_calibration_diagnostic/20261208T135930885927Z_2420fe275d/report.json`.
 Five focused tests, full regression 488 passed / 8 skipped; prefix/source/role and
 completion guards verified. Candidate not promoted; FP32 remains the reference.
-Stop for review after this single candidate; no MCU compilation or energy claim.
+User reviewed this single candidate and authorized the mixed QAT recorded above;
+no MCU compilation or energy claim.
 
 2026-12-08 quantization-loss diagnosis complete after user review of QAT.
 [Plan](applications/camera_pv/quantization_diagnostic_plan.json),

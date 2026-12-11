@@ -1,7 +1,139 @@
 # Wstępny budżet sprzętu i modelu — 2026-12-07
 
-Status: oszacowanie zasobów, bez zakupów i firmware. Późniejsze treningi trzech
-wariantów opisuje [README](README.md#plan-rozwoju); poniższe limity pozostają estymacjami.
+Status: bez zakupów; model i ograniczony wspólny test kamery/obrazu/Wi-Fi/JPEG
+sprawdzone w emulatorze, fizyczny moduł pozostaje do weryfikacji.
+Treningi opisuje [README](README.md#plan-rozwoju);
+poniższe budżety sprzętu i energii pozostają estymacjami.
+
+**Alternatywa2026-12-11 — segmentacja aut:** osobny pilot YOLO11n-seg na CPU,
+nie objęty poniższymi testami emulatora klasyfikatora.2 876 848 parametrów;
+hipotetyczne INT8 z biasINT32:2 903 176B; wszystkie parametryINT16:5 753 696B.
+Największy pojedynczy tensor409 600 elementów nie określa szczytu RAM ani wsparcia
+kwantyzacji.28 wycinków320×320 kosztuje nominalnie33,36mld MAC samych konwolucji/
+warstw liniowych na zdjęcie. Brak wersji INT8, weryfikacji operatorów, pełnej pamięci
+i pomiaru energii — nie potwierdzamy dopasowania tej sieci do ESP32-S3 ani autonomii PV.
+[Wyniki i ograniczenia](../../artifacts/camera_pv_segmentation_review/20261211T162251227607Z_a16fba89da/report.md).
+Przed douczaniem proponujemy etap oceny INT8 i budżetu całego cyklu: kamera,
+wszystkie wycinki, łączenie, radio oraz sen. Dotychczasowy klasyfikator zachowany.
+
+**Integracja 2026-12-09:** [test](esp32_system_plan.json) pobrał dwie klatki 640×360
+z wirtualnej OV2640, przygotował wejścia na MCU, wykonał model i przesłał wyniki
+oraz JPEG-y do lokalnego serwera przez emulowane Wi-Fi. Oba wejścia i wyniki
+identyczne z CPU; odebrano zdjęcia 23 341 i 48 476 B, także po wymuszonym ponowieniu.
+PSRAM: szczyt **2 959 148 B (2,82 MiB)**, minimalnie wolne **5 429 460 B (5,18 MiB)**.
+Wewnętrzna sterta: szczyt **235 268 B**, minimalnie wolne **77 119 B**; obraz programu
+**3 964 640 B**. Te dane zastępują wcześniejszy budżet samego modelu dla tego
+ograniczonego programu. Nie obejmują TLS, trwałego bufora na brak sieci, korekcji
+ruchu, usypiania/PV ani fizycznej OV3660/pinów/zasięgu. Brak sprzętowego czasu i energii.
+Raport: `artifacts/camera_pv_esp32_system/20261209T210227011099Z_3c0ebcae4c/report.md`.
+
+**Kontynuacja 2026-12-10:** kolejka zajmuje osobną partycję flash 3 MiB, aplikacja
+ma limit około 5 MiB. Test sześciu zdjęć i późniejsze **200 cykli** z restartami,
+ponowieniami i niedostępnym serwerem przeszły po naprawie odzyskiwania miejsca we flash:
+szczyt PSRAM **2 959 008 B**, minimalnie wolne **5 429 600 B**; wewnętrzna sterta
+minimalnie wolna **74 599 B**. Po cyklach wahania wolnej sterty wewnętrznej 136 B,
+PSRAM 0 B; brak narastającego zużycia w tej próbie. Bufor ograniczony do 16 rekordów / 2 MiB, bez
+nadpisywania oczekujących; nie sprawdzono jeszcze fizycznej trwałości flash.
+Pełna ocena obróbki z urządzenia daje 98,80% trafności, 0,47% błędnych „wolne”
+i 95,61% wykrywania wolnych — wartości słabsze od wcześniejszej obróbki treningowej.
+[Wyniki i ograniczenia](README.md#plan-rozwoju).
+
+**Obraz 1280×720 — porównanie CPU 2026-12-10:** większa klatka i łagodniejsze
+skalowanie poprawiają wynik na ponownie użytym TEST (99,65% trafności, 0,23%
+błędnych „wolne”, 98,87% wykrywania wolnych). Wybór na VAL zachował jednak wariant
+dotychczasowy. Późniejsze potwierdzenie na 2400 miejscach z niewykorzystanych dni
+daje 0,51% błędnych „wolne” dla 1280 wobec 1,02% dla 640; przy zachmurzeniu oba
+pozostają na 1,20%, bez akceptacji do wdrożenia.
+
+**Natywne odtwarzanie 1280×720 w emulatorze:** bufor DMA, skalowanie, model,
+JPEG i Wi-Fi/HTTP: szczyt PSRAM **4 704 280 B (4,49 MiB)**, minimalnie wolne
+**3 684 328 B (3,51 MiB)**. Wewnętrzna sterta 8-bit: minimalnie wolne **94 871 B**,
+najmniejszy zaobserwowany największy blok **31 744 B**.16 prób zgodnych z CPU;
+JPEG-y **75 059 / 147 985 B**, ponowienie po HTTP503 bez zmiany bajtów.
+Fizyczne pobranie obrazu zastąpiono kopiowaniem dwóch klatek z flash: ograniczenie
+wirtualnego sensora to 1 MiB. Program testowy **7 588 208 B** zawiera **3 686 400 B**
+takich klatek i korzysta z większej partycji aplikacji, bez partycji trwałej kolejki.
+Układ flash dla docelowego programu 1280 z kolejką, obsługa sensora, TLS oraz
+fizyczna pamięć/czas/energia pozostają do sprawdzenia. Wynik nie zastępuje testu płytki.
+[Zakres i pełne wyniki](README.md#plan-rozwoju).
+
+**Kontrola emulatora 2026-12-09 — rozbieżność wyjaśniona:** program dla ESP32-S3
+uruchomiono w ESP-EMU1.4.0, z 8 MiB flash i 8 MiB PSRAM. Przyczyną był sposób
+zaokrąglania części stałych w symulacji CPU. [Poprawka](esp32_reference.py) dotyczy
+obliczeń referencyjnych, bez zmiany wag, zakresów ani progu. Wszystkie **32/32 pary
+liczb wyjściowych są teraz identyczne**, decyzje zgodne; wbudowany test też przechodzi.
+W pliku modelu zmieniono tylko dwa bajty oczekiwanego wyniku tego testu.
+Ponowny przegląd CPU całego TEST6017 zachował wszystkie decyzje i wcześniejsze metryki;
+zgodność natywnego programu sprawdzono na 32 wejściach VAL, nie na całym TEST.
+Model i runtime: szczyt PSRAM **2 239 148 B (2,14 MiB)**, minimalny zapas **6 149 460 B
+(5,86 MiB)**. Szczyt zajętości wewnętrznej pamięci sterty 144 364 B, minimum wolne
+227 679 B; to statystyki emulatora, nie pomiar całej pamięci fizycznej kamerki.
+Obraz poprawionego programu samego modelu 4 979 584 B zawiera także 1 769 472 B wejść testowych. Kamera,
+wycinanie/normalizacja obrazu, korekcja i radio nie wchodzą w ten program.
+Raport: `artifacts/camera_pv_esp32_numeric_review/20261209T195311984803Z_ce196e1175/report.md`.
+Brak pomiaru sprzętowego pamięci, czasu i energii. [Plan diagnozy](esp32_numeric_plan.json).
+
+**Najnowsza kontrola 2026-12-09:** [pełne INT16 po douczaniu](esp32_int16_qat_plan.json):
+plik **2 075 232 B**, wszystkie 53 macierze wag INT16 potwierdzone odczytem pliku.
+Na tych samych 6017 wycinkach dokładność **99,52%** wobec 99,14% przed douczaniem
+i 99,48% wcześniejszego źródła CPU. Próg dobrany osobno na CAL daje **0,34%**
+błędnych „wolne” i wykrywalność **98,31%**; w deszczu **0,69%**. Wszystkie trzy
+grupy pogody spełniają cel ≤1% na tym ponownie użytym zbiorze. Wagi i stałe mieszczą
+się w ustalonych zakresach; zapis 53 zestawów stałych zweryfikowano niezależnie.
+To kandydat do kontroli sprzętowej, bez zatwierdzenia do wdrożenia. Symulacja korzysta
+z dokładniejszego trybu INT16 producenta; nie dowodzi zgodności wyników z płytką.
+Rozmiar pliku nie jest zużyciem RAM całego potoku. Późniejszą kompilację i emulację
+opisano powyżej; pamięć, czas i energia fizycznego urządzenia pozostają niesprawdzone.
+Raport: `artifacts/camera_pv_esp32_int16_qat_review/20261209T122106885019Z_38dfb126eb/report.md`.
+
+Co to oznacza dla płytki: znalezione wcześniej obcinanie stałych naprawiono i
+sprawdzono w rzeczywistym pliku modelu. Plik ma już format ESP-DL dla ESP32-S3;
+nie oznacza to jeszcze uruchomienia programu na urządzeniu. Program już zbudowano
+i sprawdzono w emulatorze powyżej; pozostała kontrola pamięci całego
+potoku. Dopiero pomiar na płytce określi rzeczywisty czas i energię.
+Douczanie INT16 zachowuje ten sam format; nie wymaga kolejnej zamiany FP32 na INT16.
+[Tryb INT16 producenta](https://docs.espressif.com/projects/esp-dl/en/latest/tutorials/how_to_quantize_model.html).
+
+**Wcześniejsza kontrola 2026-12-09:** [poprawiono zakres biasów](esp32_bias_repair_plan.json),
+zachowując układ 6 konwolucji INT16 / 47 pozostałych operacji z wagami INT8.
+Odczyt gotowego pliku potwierdza prawidłowe wartości wszystkich 16 wcześniej obcinanych
+liczb. Jakość po trzech krótkich rundach uczenia pozostaje niewystarczająca:
+**61,99%** na tych samych 6017 wycinkach, wobec 72,01% poprzedniej próby i 99,48%
+oryginału. Brak dopuszczalnego progu CAL; ta wersja odrzucona. To nie potwierdza
+niewystarczalności układu ani samego INT16. Późniejszy test całej sieci INT16 opisano
+powyżej. Plik 1 102 960 B nie jest
+dowodem zmieszczenia całego potoku na płytce. Nadal brak firmware i pomiaru energii.
+Raport: `artifacts/camera_pv_esp32_bias_review/20261209T110717769812Z_f669a5f8d0/report.md`.
+
+**Aktualizacja 2026-12-09:** powstał [natywny wariant INT8/INT16](esp32_native_plan.json)
+dla ESP32-S3: 1 102 960 B, 6 konwolucji INT16 / 47 pozostałych operacji z wagami INT8.
+Jakość jest jednak niewystarczająca: po trzech krótkich rundach douczania 72,01%
+dokładności na tych samych 6017 wycinkach, wobec 99,48% oryginału; brak
+dopuszczalnego progu kalibracyjnego. Zakup XIAO nadal nie jest uzasadniony tą wersją.
+W jednej warstwie obcinanych jest 16 stałych z zakresu −1,138…1,359 do około
+±0,000977; poprawkę zakresów sprawdzono w najnowszej kontroli powyżej, bez
+przesądzania o niewystarczalności INT16 lub układu. Ta próba zmieniła także skale części INT8.
+Brak firmware, potwierdzenia RAM i energii.
+Raport: `artifacts/camera_pv_esp32_native_review/20261209T102339068592Z_c8d45bc3bc/report.md`.
+
+**Kontrola 2026-12-08:** obecny lokalnie douczony MobileNet (ONNX 1 171 937 B)
+nie przeszedł bezpośredniego przeniesienia przez ESP-PPQ 1.3.12 do ESP-DL.
+Graf 412 operacji odczytano, lecz tracing CPU i próbny eksport bez nowej kwantyzacji
+zatrzymują się na `classifier.bias_DequantizeLinear`. Sześć konwolucji FP32 nie ma
+też kerneli float w [ESP-DL](https://github.com/espressif/esp-dl/blob/master/operator_support_state.md).
+S3 wymaga kwantyzacji per-tensor, symetrycznej, ze skalami będącymi potęgami 2;
+nasz graf ma 184 skale niebędące potęgami 2, 94 wektorowe i 89 niezerowych punktów zerowych.
+[Wymagania narzędzia](https://docs.espressif.com/projects/esp-dl/en/latest/tutorials/how_to_quantize_model.html).
+INT8/INT16 dla ESP-DL oznaczałoby nowy wariant liczbowy i ponowny test jakości.
+Zatem **nie potwierdzamy uruchomienia tego modelu na XIAO ESP32-S3 Sense**.
+Nie budowano firmware: brak zgodnego artefaktu oraz lokalnego ESP-IDF/kompilatora.
+Narzędzie i zależności pozostają w oddzielnym katalogu `artifacts`, główne środowisko
+i źródłowy model niezmienione. [Powtarzalny skrypt](esp32_compatibility.py).
+Raport/log: `artifacts/camera_pv_esp32_compatibility/20261208T215909571983Z_c36d422409/`.
+Statyczny szacunek buforów surowego grafu bez fuzji: 4 121 256 B; stałe: 1 070 572 B.
+To nie alokacja na MCU, górna granica ani dowód zmieszczenia w PSRAM; brak scratch,
+runtime, korekcji obrazu i radia. Klatka 720p dodaje 1 843 200 B RGB565 lub 2 764 800 B RGB888.
+Późniejsze próby natywnego zapisu INT8/INT16 i pełnego INT16 opisano powyżej.
 
 Wybrany po treningach MobileNet ma 928 162 parametry i ONNX FP32 3 982 828 B.
 Dla RGB96 szacunek INT8 to 948 944 B wag/biasów i 82 944 B żywych tensorów
@@ -22,6 +154,10 @@ Kolejny wariant chroni 2240 wag w początkowych Conv jako FP32, pozostawiając
 910 920 wag INT8; ONNX 1 171 937 B. Poprawia część widoków, ale nadal nie spełnia
 progu błędnych „wolne”. To artefakt CPU; zgodność takiego początku z runtime MCU
 i jego rzeczywisty koszt pamięci/energii pozostają niesprawdzone.
+Trzy epoki QAT tego wariantu poprawiły jakość i dały dopuszczalny próg dla
+CNR/UFPR, ale test PUCPR nadal nie przechodzi. Rozmiar ONNX i część FP32 pozostały
+takie same; trening na CPU z limitem dwóch wątków nie przydzielał pamięci CUDA.
+Nie jest to dowód zapotrzebowania pamięci ani energii docelowej kamerki.
 Zakładamy kilka znanych ROI, analizowanych kolejno, zdjęcie co 1–5 minut i wysyłkę
 statusów. Całodobowa obserwacja, LTE w każdym węźle i strumieniowanie obrazu
 wymagają innego budżetu. Podane zakresy modeli są oceną projektową, nie limitami
