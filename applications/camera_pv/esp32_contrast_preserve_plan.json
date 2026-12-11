@@ -1,0 +1,27 @@
+{
+  "status": "user_authorized_2026-12-10_preserve_brightness_and_test_cost",
+  "source_recovery": "artifacts/camera_pv_esp32_recovery/20261210T185448755008Z_f57fbe8cc3",
+  "previous_contrast": "artifacts/camera_pv_esp32_contrast/20261210T204958526631Z_6aa3613451",
+  "conditions": ["clean", "darker", "brighter", "low_contrast"],
+  "contrast": {
+    "low_percentile": 5,
+    "high_percentile": 95,
+    "target_span": 192,
+    "minimum_span": 16,
+    "maximum_gain": 1.5,
+    "sample_stride": 8,
+    "offset_iterations": 16,
+    "mean_tolerance": 0.5
+  },
+  "method": "One candidate. Same valid-pixel sampled parking envelope and5/95 percentile gain as previous trial, but pivot at sampled integer-luminance mean. Keep shared RGB affine slope, select intercept with16 monotonic bisection steps using only acquired frame sample values (not labels): find sampled mean luminance after clipping, RGB565 quantization/expansion and integer rounding within0.5 byte of acquired mean. Choose closest endpoint; if tolerance cannot be met, retain identity, recording reason. Flat/near-flat, already-wide or empty-valid statistics likewise retain identity. This preserves sample mean, not every pixel, ROI, color or whole-frame brightness. No label fitting, gamma/CLAHE/parameter search, retraining or threshold changes.",
+  "integration": "Build three raw RGB565 channel lookup tables(32+64+32 uint8 entries) once per acquired frame. Apply them directly while expanding each fixed ROI, before original polygon masking, PIL bilinear96 and fixed normalization LUT; no corrected full-frame buffer in the inference path. A separate straightforward whole-frame correction is only a numerical control: verify all100 ROI code arrays for each of16 VAL frame/condition pairs. Hash corrected packed frames in bounded row blocks for provenance; exclude hashing/control copies from filter-only cost measurements.",
+  "validation": "Original399 VAL targets in four conditions. Same selected epoch2 INT16 graph/cut, baseline logits reused only by bound graph and exact ordered target/input identity, deterministic numerical probes. Same nomination floors as prior trial, no relaxation after seeing outcomes. Freeze VAL verdict before TEST decoding; no candidate changes afterward.",
+  "test": "Diagnostic paired comparison on the same known2400 targets under four conditions after frozen VAL verdict even if nomination fails. Report original-input, previous fixed-pivot and new candidate metrics with identical model/cut/targets; differences are descriptive, not new independent evidence. Risk among reported-free, counts, full-population free recall, unknown coverage, per-weather/day and changed decisions; no promotion or replacement data.",
+  "cost": {"warmup": 2, "repetitions": 5, "val_frames": 4, "slots_per_frame": 100},
+  "cost_method": "CPU only on16 VAL frame/condition pairs, same runtime/affinity. Raw wall-time samples for per-frame lookup building and baseline/fused sequential100-ROI input preparation, alternating baseline/candidate order after two warmups. Separate tracemalloc peak-extra-allocation calls without timing; empirically check whether NumPy allocation payload is tracked. Record retained lookup bytes, trace scope/limitations, raw memory traces, and one-ROI streaming behavior. No all100 input tensor cache, neural forward, synthetic truth correction, provenance hashing or reference whole-frame buffers included in filter/preparation cost. Host allocation traces exclude untracked native/Pillow/OS allocations; do not claim MCU peak RAM/latency/energy or infer joules from CPU milliseconds.",
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "User explicitly requested the proposed brightness-preserving correction and immediate quality/time/memory test. CPU application reference only; optional heavy imports stay lazy, no downloads, hardware purchases, deployment, new training/grids/threshold fitting, broad search or independent-data claims. Existing results/code remain preserved. One frozen candidate, immutable source/model/data/runtime, sealed resumable50-row journals and manual pause only. Update STATUS and stop for review after this comparison."
+}

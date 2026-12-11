@@ -1,0 +1,24 @@
+{
+  "status": "user_authorized_2026-12-10_contrast_steps1_2_only",
+  "source_recovery": "artifacts/camera_pv_esp32_recovery/20261210T185448755008Z_f57fbe8cc3",
+  "conditions": ["clean", "darker", "brighter", "low_contrast"],
+  "variant": "bounded_global_stretch",
+  "contrast": {
+    "low_percentile": 5,
+    "high_percentile": 95,
+    "target_span": 192,
+    "minimum_span": 16,
+    "maximum_gain": 1.5,
+    "sample_stride": 8,
+    "pivot": 127.5
+  },
+  "method": "Acquire existing1280 full-frame synthetic condition, pack/expand RGB565, then measure integer luminance(77R+150G+29B+128)>>8 on valid real pixels sampled every8 pixels within the fixed first-VAL parking envelope (union bounding rectangle, no labels). Use a256-bin histogram with nearest-rank5th/95th percentiles. Gain=min(1.5,192/span) if16<=span<192, otherwise identity; shared RGB LUT half-up around127.5, clipped0..255. Apply to the full acquired image before polygon black masking and bilinear96, repack RGB565 and reuse original normalization LUT. No per-slot equalization, artificial masked black pixels in statistics, CLAHE, gamma search or synthetic-truth inverse. One candidate and an unchanged control; no parameter tuning after VAL or TEST.",
+  "validation": "Original399 VAL targets, four listed conditions, current selected epoch2 graph and original fixed cut. Reuse baseline logits only after verifying graph/master/grid identity, ordered target identity and exact normalized-input hash; run deterministic numerical cache controls. No training or threshold fitting. Freeze a VAL verdict before enabling TEST decoding: nomination requires clean deployed balanced accuracy within0.5pp, clean free recall within1pp, clean risk<=max(baseline,1%); low-contrast risk strictly lower with free recall within2pp; darker/brighter balanced accuracy within1pp. Record all individual checks. Candidate parameters stay unchanged even when checks fail.",
+  "test": "After freezing VAL verdict, diagnostic paired comparison on the same known2400 targets under four conditions, irrespective of nomination; never treat it as a new independent test. Report false-free counts/fraction among reported-free, free recall, unknown/classified coverage, accuracy/balanced accuracy, per-day/weather, paired fixed decisions and per-frame histogram/gain/host-time diagnostics. No post-TEST changes or promotion. Optional previous reserved day is not reused as evidence: it had6 labeled occupied/0 free targets. Do not select replacement data.",
+  "pause": "Manual pause only, existing exclusive worker lease and sealed append-only50-row journals. Resume verifies frozen code/model/data/runtime, skips committed examples and preserves partial batches. No timer.",
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "seed": 7,
+  "scope": "Only contrast preprocessing and its evaluation accepted by the user. CPU-only reference with optional dependencies loaded lazily, no network/downloads, retraining, architecture/grid/cut changes, abstention-gate fitting, camera alignment, firmware integration or physical RAM/time/energy claim. Existing artifacts stay immutable. Update STATUS and stop for review after this bounded comparison."
+}

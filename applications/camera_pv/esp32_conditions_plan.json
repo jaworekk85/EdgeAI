@@ -1,0 +1,23 @@
+{
+  "status": "user_authorized_2026-12-10_point2",
+  "source": "artifacts/camera_pv_esp32_fresh/20261210T025304030930Z_f22ea3b54d",
+  "variants": ["current", "bilinear1280"],
+  "conditions": [
+    {"name": "clean", "brightness": 10, "contrast": 10, "dx": 0, "dy": 0, "degrees": 0},
+    {"name": "darker", "brightness": 7, "contrast": 10, "dx": 0, "dy": 0, "degrees": 0},
+    {"name": "brighter", "brightness": 13, "contrast": 10, "dx": 0, "dy": 0, "degrees": 0},
+    {"name": "low_contrast", "brightness": 10, "contrast": 7, "dx": 0, "dy": 0, "degrees": 0},
+    {"name": "shift_right", "brightness": 10, "contrast": 10, "dx": 4, "dy": -4, "degrees": 0},
+    {"name": "shift_left", "brightness": 10, "contrast": 10, "dx": -4, "dy": 4, "degrees": 0},
+    {"name": "rotate_left", "brightness": 10, "contrast": 10, "dx": 0, "dy": 0, "degrees": 1},
+    {"name": "rotate_right", "brightness": 10, "contrast": 10, "dx": 0, "dy": 0, "degrees": -1}
+  ],
+  "expected_targets": 2400,
+  "checkpoint_rows": 50,
+  "training_threads": 2,
+  "preferred_cpu_affinity": [4, 6],
+  "minimum_available_gib": 4,
+  "cpu_priority": "normal",
+  "seed": 7,
+  "scope": "Point2 only: full paired replay of the same24 public PUCPR frames/2400 targets, both unchanged640-nearest and1280-bilinear input preparations, corrected full-INT16 CPU reference, original fixed cut and first-VAL fixed100-slot geometry. Whole1280 RGB frames are perturbed before resizing/RGB565/masking; brightness and contrast use tenths, contrast center127.5, signed half-up clipping. Motion units are pixels/degrees of the1280 image; rotate about image center with OpenCV linear interpolation, black border tracked as invalid. Keep ROI calibration fixed: no truth-matrix correction, new alignment algorithm, training, cut fitting, variant selection or promotion. Conservative full-crop support (plus640 downsampling halo) touching artificial border yields unknown, not occupied; report coverage and free recall against all original targets, as well as conditional confusion matrices, risk/count/support gates, per-weather/day and changed decisions versus clean. Reused now-known days and synthetic image-plane perturbations are development diagnostics, not independent/physical motion, night, weather or energy proof. Clean predictions may be reused only for exact verified input/model identity; cache hits likewise require identical input hashes and fixed graph, with numerical probes before work. Immutable source/data/model/runtime bindings and sealed append-only50-row checkpoints; cooperative manual pause flushes partial work, resume verifies checkpoints and skips completed examples. No automatic timer; user requested pause only on command. Live locks/requests are outside immutable study data, scoped to a worker session; active workers cannot overlap. Preserve interrupted/unsealed writes without reuse. Record CPU-only resources, no measured/estimated joules or physical time. Save reports/update STATUS and stop for review before point3(network/full-queue/reset stress)."
+}

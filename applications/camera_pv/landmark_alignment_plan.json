@@ -1,0 +1,159 @@
+{
+    "status":  "user_authorized_2026-12-10_fix_position_alignment_and_test",
+    "source_recovery":  "artifacts/camera_pv_esp32_recovery/20261210T185448755008Z_f57fbe8cc3",
+    "source_contrast":  "artifacts/camera_pv_esp32_contrast_preserve/20261210T213624133472Z_7f6796303f",
+    "previous_alignment":  "artifacts/camera_pv_esp32_recovery_followup/20261210T200601533653Z_4320098f4c",
+    "reference_timestamp":  "2012-09-19T10:28:28",
+    "static_polygons":  [
+                            [
+                                [
+                                    0,
+                                    62
+                                ],
+                                [
+                                    86,
+                                    0
+                                ],
+                                [
+                                    113,
+                                    0
+                                ],
+                                [
+                                    0,
+                                    90
+                                ]
+                            ],
+                            [
+                                [
+                                    1053,
+                                    136
+                                ],
+                                [
+                                    1095,
+                                    136
+                                ],
+                                [
+                                    1110,
+                                    237
+                                ],
+                                [
+                                    1073,
+                                    243
+                                ]
+                            ],
+                            [
+                                [
+                                    1150,
+                                    412
+                                ],
+                                [
+                                    1193,
+                                    412
+                                ],
+                                [
+                                    1201,
+                                    500
+                                ],
+                                [
+                                    1157,
+                                    506
+                                ]
+                            ],
+                            [
+                                [
+                                    357,
+                                    350
+                                ],
+                                [
+                                    421,
+                                    350
+                                ],
+                                [
+                                    411,
+                                    411
+                                ],
+                                [
+                                    346,
+                                    411
+                                ]
+                            ],
+                            [
+                                [
+                                    245,
+                                    476
+                                ],
+                                [
+                                    606,
+                                    476
+                                ],
+                                [
+                                    606,
+                                    514
+                                ],
+                                [
+                                    245,
+                                    514
+                                ]
+                            ],
+                            [
+                                [
+                                    1099,
+                                    339
+                                ],
+                                [
+                                    1139,
+                                    339
+                                ],
+                                [
+                                    1153,
+                                    387
+                                ],
+                                [
+                                    1112,
+                                    387
+                                ]
+                            ]
+                        ],
+    "method":  "Replace repeated-pavement descriptor matching with pyramidal forward/backward point tracking on manually designated VAL-only railing/sign/curb regions. Detect Shi-Tomasi corners only inside eroded static mask with calibrated parking polygons erased. Track locally contrast-normalized grayscale reference-\u003ecurrent and current-\u003ereference; keep finite in-bounds round trips within1px and fit robust partial affine from distributed survivors. Require spatial support in \u003e=3 designated regions, inlier/photometric gates and bounded motion. Reject ambiguity/occlusion as unknown. Rectification transforms current input into fixed reference coordinates, propagating real acquisition support; fixed100-slot geometry then samples the rectified frame. No CNN training, geometric truth fed to estimator, per-TEST reference templates, threshold fitting or automatic deployment. VAL revision: Gaussian local mean/std normalization(sigma7,scale32,std floor8) replaces CLAHE; pyramid level1 instead of3 limits vehicle-contaminated coarse context. All thresholds remain unchanged.",
+    "alignment":  {
+                      "seed":  7,
+                      "features":  256,
+                      "quality":  0.01,
+                      "min_distance":  6,
+                      "window":  25,
+                      "pyramid_levels":  1,
+                      "iterations":  40,
+                      "epsilon":  0.01,
+                      "forward_backward_pixels":  1.0,
+                      "min_matches":  16,
+                      "min_inliers":  12,
+                      "min_inlier_fraction":  0.6,
+                      "ransac_pixels":  2.0,
+                      "max_median_error_pixels":  1.0,
+                      "min_span_x":  0.4,
+                      "min_span_y":  0.25,
+                      "min_regions":  3,
+                      "mask_margin":  10,
+                      "max_angle_degrees":  3.0,
+                      "max_scale_change":  0.02,
+                      "max_corner_motion_pixels":  60.0,
+                      "min_static_correlation":  0.55,
+                      "min_static_overlap":  0.85,
+                      "normalization_sigma":  7,
+                      "normalization_scale":  32,
+                      "normalization_floor":  8
+                  },
+    "validation":  "Calibration/development on original four VAL frames only. Record all implementation/calibration trials rather than overwriting them; final code/regions/gates frozen before revisiting TEST. VAL reference known controls: clean,+/-4px shifts,+/-1deg rotations and photometry brightness0.7/1.3,contrast0.7; measure all calibrated polygon vertices against exact synthetic truth. Cross-VAL small-motion relative consistency uses estimated clean alignment, not absolute field pose truth. Negative blank/unrelated/all-static-occluded/large-motion controls must reject. Gate: all reference small-motion cases accepted with max vertex error\u003c=2px; \u003e=80% of4x5 cross-VAL conditions accepted, consistency p95\u003c=2px, no negative accepts. No test tuning; if final gate fails, stop with explicit failed-control evidence and no CNN TEST comparison.",
+    "test":  "After frozen passing VAL gate: same24 now-known TEST frames/2400 targets, clean and four small motions. Report accepted frame coverage, reasons, relative known-motion consistency, overlays and host time. This is retrospective development data, not independent/field validation. If geometry controls support the comparison, evaluate current epoch2 INT16 on fixed geometry, estimated alignment alone and alignment+latest brightness-preserving contrast; compare against matching uncorrected/no-contrast cached source predictions, and evaluate matching uncorrected/contrast baseline for these five conditions (reuse verified clean cache only). Same targets/model/cut. Rejected alignment/unsupported crops unknown with full-population recall and matched/all-target summaries; never silently drop frames. Preserve original acquisition validity through inverse warp. No true motion compensation in estimator/classifier, new model, data replacement or hardware energy claims.",
+    "training_threads":  2,
+    "preferred_cpu_affinity":  [
+                                   4,
+                                   6
+                               ],
+    "minimum_available_gib":  4,
+    "seed":  7,
+    "scope":  "User explicitly requested the proposed alignment fix. One CPU method with VAL-only calibration/debugging, frozen final trial and bounded motion/classification evaluation, manual pause only with immutable append-only journals. Code/model/data/runtime fingerprints, lazy optional dependencies and no mutation of old code/results. Stop after the result and update STATUS/README. No firmware port, purchases, night/parallax/energy guarantee or open-ended detector/model/algorithm search.",
+    "calibration_history":  [
+                                "artifacts/camera_pv_landmark_calibration/20261210T222752902772Z_18fa964054"
+                            ]
+}

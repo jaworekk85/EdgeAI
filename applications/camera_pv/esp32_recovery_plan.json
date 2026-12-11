@@ -1,0 +1,106 @@
+{
+    "status":  "user_authorized_2026-12-10_steps1_2_3_in_order",
+    "source_conditions":  "artifacts/camera_pv_esp32_conditions/20261210T105108551886Z_f53f212dd6",
+    "source_graph":  "artifacts/camera_pv_esp32_int16_qat/20261209T114641365936Z_2fbb49390e/epoch_002/graph.native",
+    "source_training_protocol":  "artifacts/camera_pv_esp32_int16_qat_protocol/20261209T114628431486Z_981d53c788",
+    "diagnostics":  {
+                        "conditions":  [
+                                           "clean",
+                                           "darker",
+                                           "low_contrast",
+                                           "shift_left",
+                                           "rotate_left",
+                                           "brighter"
+                                       ],
+                        "variant":  "bilinear1280",
+                        "montage":  "Highest-confidence false-free example per listed condition; display exact clean/stressed normalized-model input decoded through the original LUT, and occupied truth. Report correct/wrong confidence distributions and false-free score ranges, with source hashes. Diagnostic examples remain excluded from TRAIN."
+                    },
+    "training":  {
+                     "epochs":  2,
+                     "learning_rate":  0.000005,
+                     "weight_decay":  0.0001,
+                     "gradient_accumulation":  64,
+                     "snapshot_examples":  512,
+                     "seed":  7,
+                     "source_train_count":  2398,
+                     "local_count":  1199,
+                     "replay_count":  1199,
+                     "recipe":  "Keep original2398 TRAIN identities/order distribution (1199 local PUCPR +1199 original other-camera replay). Replay remains the original clean RGB96 bank input. For local inputs, reconstruct full TRAIN frames only, freeze first-VAL geometric metadata only (no VAL pixels/labels in training), simulate original1280 RGB565/masked-bilinear96 path. Local draws:25% clean, otherwise equally likely photometric, geometric or combined. Photometric brightness uniform[0.65,1.35], contrast uniform[0.65,1.25] around127.5, half-up clipping; geometry rotation uniform[-1,+1] degrees about frame center, dx=dy=0. User clarified that przycinanie meant darkening only: no crop, translation or zoom augmentation; slot labels remain unchanged. Reject any invalid-source footprint before learning; record it without replacement. Independent deterministic per-epoch/example augmentation and epoch permutation; no TEST mining, extra epochs or recipe search.",
+                     "selection":  "Epoch0 remains eligible. Fixed original threshold; select using399 original VAL rows under the eight preregistered clean/light/motion conditions. Eligibility: clean deployed balanced accuracy within1pp of source, clean free recall within2pp of source, clean false-free fraction \u003c=max(source clean fraction, original1% ceiling). Rank eligible epochs by worst-condition deployed balanced accuracy, then mean balanced accuracy, then negative mean cross entropy. No CAL/TEST threshold fitting, no automatic promotion. Save selected graph/binary with original fixed grids, inward-projected40-bit biases, all53 weight matrices INT16, corrected native CPU expected-test metadata and serialized VAL parity."
+                 },
+    "evaluation":  {
+                       "variant":  "bilinear1280",
+                       "reused_targets":  2400,
+                       "conditions":  "Same eight frozen conditions and exact source targets/threshold as prior run; source predictions reused only by bound identities, candidate evaluated after selection. Report risk/free recall/coverage and per-weather/day, not only accuracy.",
+                       "optional_holdout":  "Before training, freeze metadata-only first coherent unused PUCPR weekday with \u003e=4 frames in[08:00,16:00), excluding all prior public bank/raw/protocol dates; uniformly4 frames, no label/score selection. Decode after checkpoint selection only. Source and candidate clean/darker/low-contrast comparison; quarantine prior exact frames/inputs without replacement. Report actual class/weather coverage and limited single-day same-site independence; no claim of representative field risk."
+                   },
+    "alignment":  {
+                      "reference":  "Source VAL frame closest to12:00 by timestamp, selected without TEST imagery/scores.",
+                      "ground_polygons":  [
+                                              [
+                                                  [
+                                                      218,
+                                                      538
+                                                  ],
+                                                  [
+                                                      445,
+                                                      538
+                                                  ],
+                                                  [
+                                                      445,
+                                                      631
+                                                  ],
+                                                  [
+                                                      218,
+                                                      631
+                                                  ]
+                                              ],
+                                              [
+                                                  [
+                                                      820,
+                                                      529
+                                                  ],
+                                                  [
+                                                      1098,
+                                                      529
+                                                  ],
+                                                  [
+                                                      1098,
+                                                      591
+                                                  ],
+                                                  [
+                                                      820,
+                                                      591
+                                                  ]
+                                              ],
+                                              [
+                                                  [
+                                                      250,
+                                                      585
+                                                  ],
+                                                  [
+                                                      435,
+                                                      585
+                                                  ],
+                                                  [
+                                                      435,
+                                                      649
+                                                  ],
+                                                  [
+                                                      250,
+                                                      649
+                                                  ]
+                                              ]
+                                          ],
+                      "method":  "Reuse CameraAligner ORB/RANSAC with existing default gates except min_span_fraction0.05, declared before TEST because visible ground patches are wide/shallow. Erase calibrated parking polygons and retain16px descriptor margin. These reference-ground patches may become occluded; rejection/coverage is a measured outcome, never hidden. Validate known synthetic motions/blank/occluded/large controls on the chosen VAL reference before testing, no gate/mask tuning on TEST. Fixed reference, never use a clean TEST frame as its own registration template or feed synthetic truth matrix to estimator.",
+                      "test":  "After training selection: original24 frames, clean and four small-motion conditions, source and selected models. Acquire RGB565-expanded frame, estimate actual reference-to-current transform, rectify accepted frames, repack RGB565 and reuse masked96 path. Reject failed alignment/invalid pixels as unknown, retaining full-population recall and classified coverage. Compare correction against same-model uncorrected predictions on matched/all targets. Known perturbation provides only relative-motion consistency versus the independently estimated clean alignment, not absolute field pose truth. No real parallax or MCU implementation/memory/energy claim for this CPU corrector."
+                  },
+    "training_threads":  2,
+    "preferred_cpu_affinity":  [
+                                   4,
+                                   6
+                               ],
+    "minimum_available_gib":  4,
+    "seed":  7,
+    "scope":  "User explicitly accepted all three new steps in order, including harder augmentation. Publish this architecture before implementation; record each boundary in STATUS and continue the already-authorized sequence without another permission gate. Preserve old models/runs. Keep CPU-only optional tools isolated, immutable source/model/data/runtime/checkpoint bindings, manual pause only, and resumable training including optimizer/partial gradients plus evaluation checkpoints. No larger architecture, new quantization grids, broad search, deployment/purchase, physical energy claim or former network/full-queue stress step. Stop after these three steps for review."
+}
