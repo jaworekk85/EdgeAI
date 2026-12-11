@@ -1,0 +1,21 @@
+{
+  "status": "user_authorized_2026-12-11_tiled_vehicle_segmentation_feasibility",
+  "source_protocol": "artifacts/camera_pv_detector_protocol/20261206T224949715313Z_381cf429a8",
+  "model": "yolo11n-seg",
+  "package_version": "8.3.221",
+  "weights_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n-seg.pt",
+  "spec": {
+    "tile_size": 320,
+    "overlap": 160,
+    "confidence": 0.35,
+    "nms_iou": 0.55,
+    "duplicate_mask_fraction": 0.65,
+    "threads": 1,
+    "seed": 7
+  },
+  "scope": "Same five previously explored UFPR05 training-day full frames as the old SSDLite pilot. One pretrained instance segmenter, full-frame versus sequential overlapping tiles; no new fit or threshold search.",
+  "outputs": ["raw masks and input hashes per call", "image-coordinate mask union and duplicate groups", "paired full-frame/tiled overlays", "raw CPU timings and sampled process RSS", "nominal weight and feature-tensor budgets"],
+  "interpretation": "Exploratory visual feasibility only. PKLot labels are parking occupancy polygons, not car boxes/masks. Detection counts are not recall; unmasked pixels are not certified free ground.",
+  "hardware_gate": "PV-powered embedded deployment is required. This CPU reference does not prove ESP32 fit. Report hypothetical INT8 weight bytes and largest observed feature tensor separately from total MCU RAM, runtime scratch, camera/radio, and energy. Do not select hardware or launch training automatically.",
+  "next_phase": "Review masks, seams and resource budgets before ground-plane calibration/gap fitting, fine-tuning, compression or firmware. No physical parking-clearance claims in this phase."
+}
