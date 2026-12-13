@@ -1,18 +1,48 @@
 # Kamera parkingowa + PV
 
-Najnowsza próba2026-12-11: [segmentacja aut na wycinkach](segmentation_plan.json),
-osobna alternatywa dla parkingu bez stałych stanowisk. Gotowa YOLO11n-seg, bez douczania;
-pięć znanych zdjęć, pełna klatka kontra28 nakładających się wycinków320×320.
-Wycinki ujawniają więcej aut, ale pozostają pominięcia, fałszywe fragmenty i duplikaty.
-Nie obliczamy jeszcze wymiarów wolnych luk; brak maski nie oznacza wolnego terenu.
-2,88mln parametrów, hipotetyczne wagi INT8 około2,90MB; około33,36mld MAC/zdjęcie
-samych konwolucji/warstw liniowych. Na CPU około1s/zdjęcie, bez potwierdzenia pamięci
-i energii ESP32/PV. [Przegląd i porównanie obrazów](../../artifacts/camera_pv_segmentation_review/20261211T162251227607Z_a16fba89da/report.md).
-18 testów; protokół, wersje, hashe wejść/wag/kodu i wszystkie maski zachowane.
-Zakończony etap wykonalności; nie zmierzono jeszcze skuteczności masek. Propozycja:
-osobny ręcznie oznaczony zestaw oceny przed decyzją o douczaniu, a także kontrola INT8
-i pełnego budżetu urządzenia/PV. Dalszy etap odłożony do decyzji użytkownika.
-Obecny klasyfikator pozostaje zachowany.
+**Przerwa do otrzymania zdjęć parkingu od użytkownika (2026-12-13).**
+Wykrywanie samochodów jest gotowe do dalszych prób; wyznaczanie luk w metrach oraz
+ocena zmieszczenia auta i dojazdu nie są jeszcze zaimplementowane. Kolejny etap
+wymaga kalibracji jednego widoku; docelowa kamera będzie kalibrowana osobno.
+
+Porównanie kwantyzacji zakończone: **INT16 zachował wyniki FP32 bez douczania**.
+INT8 po3 epokach douczania nadal słabszy: GF2 odnalezione auta325/329 zamiast327/329,
+niedopasowane wykrycia28 zamiast20. VAL F1 masek: INT8 89,46%→90,91%, INT16 94,00%.
+Pliki INT8/INT16:3,12/6,08 MB. Oba załadowano w emulatorze ESP32-S3 z wagami we flash;
+zajęły odpowiednio około1,37/2,68 MiB PSRAM. Kopia wag INT16 do RAM nie mieści się.
+To test ładowania, bez obliczeń modelu. Obróbka wyników nadal FP32; kamera/radio,
+zgodność wyników kodu płytki, pełna pamięć i energia/PV wymagają sprawdzenia.
+[Porównanie, ograniczenia i dowody](../../artifacts/camera_pv_yolo_precision_review/20261212T221246761078Z_fa48917c19/report.md).
+
+Wcześniejszy etap — model FP32:
+
+Douczanie z CARPK zakończone: ta sama YOLO11n-seg (2,88 mln parametrów),3 epoki CPU,
+576 dotychczasowych+148 nowych wycinków TRAIN. SAM przygotowywał maski na komputerze;
+wycinki sprawdzono wizualnie, sześć dodatkowo odrzucono. Wybór wag tylko na oryginalnej VAL.
+
+| Odłożony widok GF2,6 zdjęć/329 oznaczeń aut | Przed | Po |
+|---|---:|---:|
+| Poprawnie zlokalizowane auta | 309 (93,9%) | 327 (99,4%) |
+| Pominięte/niedopasowane | 20 | 2 |
+| Niedopasowane wykrycia | 51 | 20 |
+| Precyzja wykryć | 85,8% | 94,2% |
+
+TEST używa oryginalnych ramek CARPK i IoU≥0,5; automatyczne maski służyły tylko TRAIN.
+Na znanych18 zdjęciach PKLot: błędne „wolne”0/162→0/164, znalezione wolne162/189→164/189,
+błędne „zajęte”5→3.49 obserwacji nieznanych i200 bez etykiet pozostaje raportowane osobno.
+Obejrzano wszystkie błędy nowego GF2 i trzy pozostałe błędne „zajęte”.
+
+To mały test jednego odłożonego identyfikatora lokalizacji. Brak ręcznej oceny jakości
+masek CARPK, nocy, fizycznych wymiarów dowolnych luk/dojazdu oraz potwierdzenia pełnego
+działania i energii płytki/PV. Kandydat do przeglądu, bez automatycznego wdrożenia.
+32 testy powiązanych modułów przeszły, Ruff i audyt zachowanych wyników przeszły.
+[Plan](carpk_transfer_plan.json), [raport i zdjęcia błędów](../../artifacts/camera_pv_carpk_transfer_review/20261212T190104173074Z_a0b12de43e/report.md).
+
+Wcześniejsze etapy: [próba masek CARPK](../../artifacts/camera_pv_carpk_mask_review/20261212T182750021777Z_60a34ca85d/report.md),
+[szersza augmentacja i decyzje stanowiskowe](../../artifacts/camera_pv_parking_augmented_review/20261211T232548597641Z_188579be5b/report.md),
+[pierwsze douczanie](segmentation_finetune_plan.json), [składanie masek](segmentation_refinement_plan.json).
+Historia i ścieżki dowodów: [STATUS.md](../../STATUS.md).
+Poprzedni klasyfikator stanowisk pozostaje osobnym, zachowanym torem.
 
 Poprzedni test: [korekcja położenia ze stałych elementów](landmark_alignment_plan.json),
 zakończony2026-12-11 na CPU.20/20 kontroli VAL; na znanych zdjęciach TEST przyjęte98/120

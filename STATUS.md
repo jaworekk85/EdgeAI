@@ -1,6 +1,6 @@
 # Current status
 
-Updated 2026-12-11. **The user accepted the CPU compression closure and CPU scopes
+Updated 2026-12-13. **The user accepted the CPU compression closure and CPU scopes
 of Phases 5 and 6. No milestone review remains pending for that scope.**
 [Documentation](docs/README.md) · [Code map](docs/research_framework.md) ·
 [History and evidence](docs/history.md).
@@ -18,6 +18,32 @@ of Phases 5 and 6. No milestone review remains pending for that scope.**
   schema 7 supports generic FP32/evidenced ONNX INT8 classification, energy unavailable.
 
 ## Verification
+
+2026-12-13 pre-commit verification: **40 focused application tests passed**,
+three upstream pycocotools warnings; repository Ruff and whitespace checks passed.
+
+2026-12-12 YOLO INT8/INT16 comparison: **14 focused tests passed**, one upstream
+pycocotools warning; repository Ruff and whitespace checks passed. Serialized
+weighted-layer dtypes checked; source/input hashes and completed quality artifacts
+verified. Emulator UART confirms model loading separately from browser completion.
+
+2026-12-12 mixed CARPK transfer implementation: **32 focused tests passed**,
+including location holdout, rejected-mask/tile spill exclusion and human-box
+matching without pseudo-mask truth. Three upstream warnings; repository Ruff passed.
+
+2026-12-12 CARPK pilot: **22 focused tests passed**, including3 new HTTP-range/
+ZIP path/partial-read checks; one upstream warning. Ruff/whitespace passed.
+Teacher worker exited0; all36 mask hashes/screens and acquisition bindings audited.
+
+2026-12-12 box-to-mask control: **19 focused tests passed**, including3 new parser/
+mask-screen tests; one upstream pycocotools warning. Ruff passed. Teacher worker
+exited0; all36 saved masks/IoUs/screens and input/weight/code hashes rechecked.
+
+2026-12-12 broader augmentation/slot-proxy regression: **677 passed, 8 skipped**;
+three upstream pycocotools/NumPy deprecation warnings. Repository Ruff passed.
+
+2026-12-11 after the three segmentation steps: **670 passed, 8 skipped**, one
+upstream pycocotools/NumPy deprecation warning; model workers and tests exited0.
 
 2026-12-11 pre-commit full regression: **650 passed, 8 skipped**; repository Ruff
 and whitespace checks passed. No training or additional model experiment started.
@@ -46,6 +72,266 @@ Follow-up: **10 tests passed** for PV units/complete UTC years, SOC scheduling,
 cost scaling, ordered/private immutable studies and metadata-only new-view selection.
 
 ## Limits and next work
+
+2026-12-13 **camera/PV work paused at the user's request, awaiting parking photos**.
+No training or emulator run is pending. Next input: several photos from one fixed
+view, with differing occupancy; parking/driving regions and ground dimensions to
+be established from that view. It may differ from the eventual camera position;
+the final installation needs its own calibration and validation.
+Current segmentation detects vehicles; metric free-gap extraction, ground footprint
+estimation and vehicle fit/access assessment are NOT implemented. Those require
+a separately reviewed geometry prototype, not another classifier fine-tune.
+Integer inference and full-node validation below remain possible later work,
+not an active run or confirmation of field readiness.
+
+2026-12-12 **YOLO INT8/INT16 comparison complete, awaiting review**.
+[Plan](applications/camera_pv/yolo_precision_plan.json),
+[comparison and evidence](artifacts/camera_pv_yolo_precision_review/20261212T221246761078Z_fa48917c19/report.md).
+Same64 TRAIN calibration tiles/54 VAL; separate raw heads avoid shared coordinate/
+probability scale collapsing INT8 scores. FP32 DFL/sigmoid/NMS/mask postprocessing
+remains outside the integer graph. INT16 VAL mask F1 matches FP32 94.00%; INT8
+89.46%->90.91% after one3-epoch frozen-grid QAT, selected only on VAL.
+Reused descriptive GF2: INT16 TP327/329,FP20; INT8-QAT TP325/329,FP28.
+PKLot: false-free0/164 vs0/161; found free164/189 vs161/189, unknown49 unchanged.
+Production binaries without test vectors: INT16 6,075,536 B, INT8 3,118,880 B.
+ESP32-S3 emulator8MiB PSRAM/flash: both load with flash-resident weights and default
+internal arena0; PSRAM allocation delta2.68/1.37MiB, internal free~203KiB.
+INT8 also loads with copied weights; INT16 copy mode fails allocation. Prior64KiB
+internal arena failed for both; attempts retained. These probes perform NO inference.
+INT16 is the quality candidate, without QAT. Integer execution/output parity,
+full camera/radio RAM, latency and measured energy/PV remain unverified. No automatic
+deployment/second training run; next proposed boundary is compiled INT16 inference
+with flash-resident weights and output comparison, subject to user review.
+
+Earlier **mixed CARPK transfer complete, accepted for precision comparison**; one fit authorized.
+[Transfer plan](applications/camera_pv/carpk_transfer_plan.json):24 TRAIN frames,
+GF1/NTU only;6 internal TEST GF2 frames/2 sequences held out before pixel decoding.
+Official TEST remains untouched. Password used only through hidden process input.
+Acquisition: `artifacts/camera_pv_carpk_transfer_data/20261212T184349382990Z_cf3177a06c`.
+Teacher:947 masks,784 pass fixed stricter quality/component screens;
+`artifacts/camera_pv_carpk_transfer_masks/20261212T184702072783Z_736ea11e1d`.
+Entire tiles crossing rejected annotation boxes/mask spill are excluded. At most
+one empty negative per frame; unusable contours exclude entire tiles.154 prepared
+tiles inspected on13 montages; assistant excluded6 for canopy ambiguity/unlabelled
+visible car (42,70,72,73,74,94). Assistant visual review is not independent human
+mask truth or a quantitative quality certificate. No GF2 pseudo-masks generated.
+Reviewed protocol: `artifacts/camera_pv_carpk_transfer_reviewed/20261212T185141845585Z_77e6795871`.
+Training complete:576 original+148 CARPK TRAIN,54 unchanged original VAL; same2,876,848
+parameters/320px,3 CPU epochs at2e-5, original weights eligible, VAL-only selection.
+Result: `results/camera_pv_parking_augmented/20261212T185141845585Z_77e6795871`.
+Epoch3 selected only on VAL: baseline re-evaluation0.70301->0.70572. GF2 independent
+human-box matching,6 frames/329 appearances: TP309->327,FN20->2,FP51->20;
+recall93.92%->99.39%,precision85.83%->94.24%. No pseudo-mask TEST truth.
+Previous18 PKLot frames, descriptive fixed-policy regression: false-free0/162->0/164,
+found free162/189->164/189,false-occupied5->3;49/808 unknown,200 unlabeled unchanged.
+No TEST tuning/relabeling; all20 GF2 FP/2 FN and3 PKLot false-occupied inspected.
+947 teacher masks/screens, raw test masks/matching,1008 slot rows and hashes replayed;
+finite weights, same parameter count and288 changed parameter tensors confirmed.
+[Final review and examples](artifacts/camera_pv_carpk_transfer_review/20261212T190104173074Z_a0b12de43e/report.md).
+Assessment: `artifacts/camera_pv_carpk_transfer_assessment/20261212T185927117537Z_8144b59241`.
+Small correlated single-location box test; no night/physical-gap/board/PV proof.
+No automatic promotion or second fit. Source snapshots preserve executed code.
+
+Earlier CARPK pilot reviewed/accepted:6 TRAIN images,18 cars,17 SAM masks pass screen;
+[pilot evidence](artifacts/camera_pv_carpk_mask_review/20261212T182750021777Z_60a34ca85d/report.md).
+MetaPKLot TRAIN control: SAM meanIoU0.84852 vs GrabCut0.40869; screening still passes
+some poor masks, so teacher confidence does not certify label quality;
+[control evidence](artifacts/camera_pv_box_mask_review/20261212T012454930819Z_2e3cf635d8/report.md).
+
+2026-12-11/12 broader segmentation/annotated-slot proxy **complete, awaiting review**.
+[Plan](applications/camera_pv/parking_augmented_plan.json): same80-class YOLO11n-seg,
+2,876,848 parameters/320px,96 TRAIN frames->576 tiles,54 VAL tiles,6 sealed epochs.
+TRAIN-only photometry and polygon-aware geometry; epoch6 selected only on VAL,
+mask mAP50-95 baseline0.65727->0.70189. More data/augmentation/epochs are a combined
+intervention, not an ablation. No automatic second fit or deployment.
+Fresh18 TEST frames/9 camera-days exclude all earlier segmentation roles/pilot days;
+12 Sunny/6 Cloudy, no Rainy/night/new-camera test. Paired refined masks,1405 targets:
+TP1321->1349,FN84->56,FP204->178; recall94.02%->96.01%,precision86.62%->88.34%.
+Original XML predefined-slot proxy, same baseline-VAL-only overlap0.10 for both:
+false-free0/160->0/162; found free160/189->162/189; false-occupied7->5.
+49/808 labeled observations unknown (22 truly free retained in denominator).
+200/1008 observations lack occupancy labels,197 in two PUCPR2012-10-30 frames;
+excluded explicitly, never assumed free. Zero errors in this small correlated
+sample is not proof of <1% field risk. UFPR05 has only10 labeled free examples.
+All5 false-occupied examples inspected: neighboring silhouettes overlap image-plane
+slots in four; extra mask near tree/shadow in one. No TEST threshold tuning/relabeling.
+Hashes/raw masks/all slot decisions and metrics rechecked; same ordered test inputs,
+disjoint roles, finite changed weights and unchanged parameter count confirmed.
+[Final review and examples](artifacts/camera_pv_parking_augmented_review/20261211T232548597641Z_188579be5b/report.md).
+Data: `artifacts/camera_pv_parking_augmented/20261211T230307381055Z_3de5cd3ee4`;
+training: `results/camera_pv_parking_augmented/20261211T230307381055Z_3de5cd3ee4`;
+assessment: `artifacts/camera_pv_parking_augmented_assessment/20261211T232140114952Z_dc84de45a1`.
+First raw preparation preserved incomplete after original archive directory typo;
+second maps physical2012-09-16 folder to capture date2012-10-16. No new download.
+Physical unmarked-gap fit/access needs measured calibration and separate truth;
+this YOLO model's INT8/operator support, board memory/time/energy/PV remain unverified.
+
+2026-12-11 user authorized segmentation steps1/2/3 in order; bounded architecture:
+[refinement plan](applications/camera_pv/segmentation_refinement_plan.json).
+Step1 complete:9 original VAL full frames, three fixed policies, choose by F1 with
+<=1pp recall loss; selected whole-mask cross-tile suppression. Frozen selection:
+`artifacts/camera_pv_segmentation_refinement_selection/20261211T221021304095Z_88c777acff`.
+Reused18 TEST descriptive confirmation: TP1055->1057,FP196->141,FN99->97,
+precision84.33%->88.23%, recall91.42%->91.59%. Pixel recall91.02%->89.51%; instance
+suppression can discard useful silhouette pixels, so conservative evidence-map code
+retains the union of ALL raw masks separately from instance representatives.
+Step2 complete CPU reference: provisional monitoring envelopes/canopy unknown masks
+drawn on first VAL views, not legal boundary/ground-footprint calibration. Evidence
+states are outside/unknown/vehicle-evidence/unconfirmed, never certified free space.
+Of1154 TEST instances:951 in visible monitored scope,189 unknown,14 outside;
+conditional precision92.26%, recall95.27% do not replace full-population metrics.
+`artifacts/camera_pv_segmentation_refinement_review/20261211T221058909907Z_4def5fbb06`.
+16 focused tests passed. Step3 complete:216 original TRAIN tiles+34 hard replays,
+54 unchanged VAL tiles, two epochs at5e-5, same model/input; original weights eligible.
+Prepared: `artifacts/camera_pv_segmentation_hardening/20261211T221825402068Z_56dfdbaae7`.
+VAL mask mAP50-95 baseline0.65238/new0.65769; second epoch selected. Fresh TEST dates
+were frozen before mining and globally exclude prior TRAIN/VAL/TEST,36-frame and pilot
+dates. Some weather strata are exhausted; actual TEST has8 Sunny/6 Cloudy/4 Rainy
+frames, including Sunny substituted for UFPR04 Rainy. Four raw JPEGs copied from
+verified cached archive, no new bulk/network download. Two initial metadata-only
+preparations failed for exhausted strata; no weights were fitted in those attempts.
+New18-frame/692-instance paired assessment:
+`artifacts/camera_pv_segmentation_hardening_assessment/20261211T222144698567Z_a0499bd174`.
+Previous model/legacy policy: TP647,FP128,FN45; precision83.48%,recall93.50%.
+Previous model/refined policy: TP646,FP105,FN46; precision86.02%,recall93.35%.
+New model/refined policy: TP656,FP112,FN36; precision85.42%,recall94.80%.
+Thus combined changes reduce128->112 FP and45->36 FN, but added fitting alone
+increases105->112 FP relative to the already refined old model; not a universal win.
+New-model conditional known scope:580 targets,567 TP,71 FP,13 FN;87 unknown,
+25 outside. Precision88.87%,recall97.76% are conditional; known-scope TP/full original
+population567/692=81.94%, not97.76% availability. All-population detection metrics
+remain above and are evaluated before unknown/outside filtering.
+Final audit verifies identical ordered inputs, unexposed days, recomputed mask metrics
+and concrete four-state maps retaining all raw occupied evidence:
+`artifacts/camera_pv_segmentation_three_steps_review/20261211T222458935390Z_96132a8ebe`.
+All three authorized scopes complete, model workers exited; full regression670/8 passed.
+No additional fit, default promotion or physical MCU/PV claim; stop for review.
+
+2026-12-11 user authorized read-only diagnosis after segmentation fine-tuning.
+Completed: `artifacts/camera_pv_segmentation_diagnosis/20261211T214935068791Z_45b43cc6e5`.
+All18 candidate TEST frames, saved masks only; no new inference/training/threshold fit.
+All196 unmatched predictions categorized by frozen geometric predicates:
+8 extra predictions with maskIoU>=0.5;54 overlapping an already matched car with
+>=50% prediction pixels inside its truth mask (not necessarily a small fragment);
+90 other nonzero overlaps failing the0.5 instance criterion;44 with zero overlap.
+122/196 groups have some raw member touching an internal tile seam; this is an
+association, not proof that seam effects caused the error. Five FP groups contain
+raw members individually matching different truth cars atIoU>=0.5, providing direct
+evidence that the existing grouping sometimes joins neighboring cars.
+FP by camera: PUCPR72,UFPR04100,UFPR0524. Category median confidence0.535–0.595;
+17 FP scores>=0.8, so a higher confidence cut cannot be assumed to fix them safely.
+All99 missed instances:48 have some prediction at0.1<=maskIoU<0.5,51 have none
+atIoU>=0.1. Assistant reviewed multi-camera sheets: boundary fragments/combined cars,
+lamp/pole/foliage detections, and missed cars substantially obscured by trees.
+Some zero-overlap examples show actual car fragments at the annotation-region edge;
+the44 zero-overlap instances must NOT be called44 visually confirmed non-cars.
+No relabeling or revised quality metrics. Occluded truth remains in original scores.
+11 focused diagnosis/quality tests and Ruff passed. First diagnostic output retained
+at `artifacts/camera_pv_segmentation_diagnosis/20261211T214744964398Z_029f801d1f`;
+final version adds cross-car grouping checks and per-camera example selection.
+Proposed order: (1) VAL-only whole-car/seam-aware grouping, preserve separation of
+neighboring cars, keep the same CNN; (2) explicitly calibrated legal parking areas,
+with shadows/trees/road outside them excluded by task definition and fully occluded
+ground treated as unknown; (3) if still needed, targeted TRAIN hard negatives and
+small/dark/partly occluded positives, followed by new untouched dates. Reused TEST is
+now explored; do not choose filters/cuts here and report them as independent gains.
+PV limits persist: postprocessing adds CPU work, but these first proposals do not
+increase CNN parameters or number of forward calls. No measured energy claim.
+Scope complete, no active worker; stop for review before implementation/new fit.
+
+2026-12-11 user authorized one bounded parking-mask fine-tune.
+[Architecture/recipe](applications/camera_pv/segmentation_finetune_plan.json): same
+YOLO11n-seg80-class head, car labels at COCO index2,320px,3 CPU epochs, AdamW1e-4,
+no mosaic/scale/translation, mild brightness/saturation and1deg rotation. Whole-day
+train/VAL/TEST roles per camera/weather exclude prior36 evaluation and five pilot
+camera/dates.36 TRAIN frames->216 metadata-selected tiles,9 VAL frames->54 tiles,
+18 TEST originals remain undecoded during training. Tiles lie wholly inside complete
+annotation regions.17 degenerate tiny contour fragments were logged, not silently counted
+as trainable polygons. Failed first preparation lacked enough frames on a chosen date;
+preserved with no weights; revision filters available dates by>=2 local originals.
+Frozen protocol: `artifacts/camera_pv_segmentation_finetune/20261211T210956884604Z_bec859c59c`.
+Training: `results/camera_pv_segmentation_finetune/20261211T210956884604Z_bec859c59c`.
+Mutable library logs/caches and last/best files are separate under ignored
+`artifacts/camera_pv_segmentation_work/20261211T210956884604Z_bec859c59c`.
+Each completed epoch has sealed vendor resume weights plus full FP32 model/optimizer/
+EMA/RNG state; epoch-boundary resume restores these, without a bit-identical replay claim.
+Manual pause via `esp32_checkpoints.request_pause(study)`; no automatic timer.
+29 focused training/quality/segmentation tests and Ruff passed. All three epochs
+sealed; selected epoch3 by VAL mask mAP50-95:0.58281->0.63908->0.65258.
+Training exited0. A pre-inference audit found two proposed TEST images share a
+UFPR05 date(2013-04-12) with VAL under another weather folder. No TRAIN/VAL or
+TRAIN/TEST collision. The paired assessment removes these two and substitutes
+metadata-selected images from another fully excluded date before any TEST inference;
+original preparation remains unchanged. Regression test covers this correction.
+Paired18-frame assessment complete (1154 vehicle instances), baseline/candidate use
+identical corrected TEST frames and fixed0.35 confidence/merging:
+`artifacts/camera_pv_segmentation_finetune_assessment/20261211T211400860492Z_fde4bdb7ab`.
+Tiled maskIoU>=0.5 TP499->1055, FP34->196, FN655->99; recall43.24%->91.42%,
+precision93.62%->84.33%. By camera recall: UFPR0468.27%->86.40%,
+UFPR0586.67%->97.58%, PUCPR18.08%->92.61%. Candidate precision by camera:
+75.31%,87.03%,89.11%. This is a recall/false-detection tradeoff, not universal improvement.
+Full-frame320 recall stays5.2%; tiled training does not make shrinking the entire
+scene to320 adequate. No threshold/merging retuning after seeing TEST.
+Read-only review recomputes all72 frame/variant metric sets and checks7364 mask hashes,
+same ordered source images, source/model/protocol hashes and selected checkpoint:
+`artifacts/camera_pv_segmentation_finetune_review/20261211T211634800908Z_92d2f8865a/report.md`.
+Assistant inspected paired examples for all three views: much better distant PUCPR
+coverage, residual fragments/duplicates and false regions visible. Independent state
+check: architecture/state shapes unchanged,2876848 parameters/80 classes, all finite,
+560 state tensors changed from source. All workers exited0. Stage complete; stop
+for review. Proposed next step is inspect unmatched predictions and grouping before
+further fitting; candidate is not automatically promoted to a deployment baseline.
+No second fit, quantization, automatic promotion or physical MCU/PV claim.
+
+2026-12-11 user resumed MetaPKLot quality assessment. Selection/evaluation complete:
+`artifacts/camera_pv_segmentation_quality_protocol/20261211T201706367222Z_c14343c829`;
+`results/camera_pv_segmentation_quality/20261211T201743360553Z_163aa17497`.
+36 evaluation-only frames, three cameras x three weather groups x two dates x two
+time-quantiles, excludes all five earlier YOLO-pilot camera/dates. Local originals
+matched by upstream paths and dimensions, byte hashes frozen; no new images downloaded.
+COCO polygon rasterization, mandatory annotationsRectangle clipping, fixed YOLO11n-seg
+weights/confidence0.35 and320 input, unchanged cross-tile grouping with group-mask union.
+2344 annotated vehicle instances. Descending-score one-to-one maskIoU>=0.5:
+full-frame TP130/FP7/FN2214 (precision94.89%, recall5.55%);
+tiled TP858/FP74/FN1486 (precision92.06%, recall36.60%). Tiled recall/precision:
+UFPR04 178/294=60.54%/84.36%, UFPR05 508/710=71.55%/93.04%,
+PUCPR172/1340=12.84%/98.29%. These are object/mask metrics, not free-gap accuracy.
+Fixed-mask-box and pixel-union metrics also retained; small selected known-environment
+diagnostic, not official cross-dataset benchmark or physical clearance validation.
+25 focused tests passed; Ruff passed. Optional pycocotools emits a NumPy deprecation
+warning, without test failure. Each frame has independently sealed raw masks/overlays/
+metrics, with cooperative pause between frames; completed study cannot resume.
+No training, threshold tuning, compression, MCU port or PV-energy claim. Low recall
+precludes treating absence of masks as available parking. Read-only audit complete:
+2767 raw mask hashes and all72 frame/variant metric sets recomputed exactly;
+`artifacts/camera_pv_segmentation_quality_review/20261211T202001688193Z_810156252d/report.md`.
+Assistant visually reviewed six annotated examples across views/weather: source
+polygons align with cars; many small/distant PUCPR cars lack predicted masks, with
+occlusions also present. Scale/view sensitivity is plausible, not a causal isolation.
+Stage complete, all workers exited. Proposed next step is a bounded fine-tuning trial
+on separate parking-mask training dates, preserving these results and a separate
+evaluation split; no fit or automatic promotion authorized by this completed scope.
+
+2026-12-11 MetaPKLot quality assessment authorized, then explicitly paused by user
+before laptop hibernation. No model evaluation, fine-tuning or active worker.
+Proposed scope: [plan](applications/camera_pv/metapklot_plan.json),36 evaluation-only
+frames across three cameras/three weather groups, fixed earlier YOLO/model thresholds.
+Acquisition complete, all three upstream Git blob hashes and byte counts verified:
+`artifacts/camera_pv_metapklot_annotations/20261211T171021091958Z_90c9d7e610`.
+Archives contain PUCPR4156 images/376513 car instances, UFPR042754/118826,
+UFPR053399/158135. Installed optional pycocotools2.0.11 without dependency upgrades.
+New acquisition/selection helper `metapklot.py` is work in progress, no evaluation
+protocol/selection has been frozen and no metrics are available. Inspection exited0.
+Resume: normalize actual upstream `PKLot/<camera>/...` paths (current selector
+expects `<camera>/...`), validate actual category IDs (sample category_id1), index
+existing public original JPEGs under both data/ and artifacts/, then freeze a small
+metadata-only selection excluding all five prior segmentation-pilot camera/dates.
+Respect mandatory annotationsRectangle (PUCPR example excludes top140px), rasterize
+with COCO rules, unit-test clipping/matching/grouping/provenance, run fixed full/tiled
+comparison and review measured errors before considering training. First inspection
+hit the initial200MiB JSON limit; raised to300MiB after observing pinned PUCPR JSON
+size263862394B. All archives preserved; no result directory was created or overwritten.
+Historical pause superseded by the user's resume; completion is recorded above.
 
 2026-12-11 user authorized a second, tiled vehicle-segmentation approach for unmarked
 parking, with PV-powered embedded operation an explicit requirement.
