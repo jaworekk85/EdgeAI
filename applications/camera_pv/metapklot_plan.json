@@ -1,0 +1,19 @@
+{
+  "status": "user_authorized_2026-12-11_existing_segmenter_quality_assessment",
+  "source": "https://github.com/DSBD-Research/MetaPKLot-Dataset",
+  "model_protocol": "artifacts/camera_pv_segmentation_protocol/20261211T162032036955Z_a95a5d1f2f",
+  "prior_trial": "results/camera_pv_segmentation/20261211T162036170906Z_098c42c5e8",
+  "cameras": ["UFPR04", "UFPR05", "PUCPR"],
+  "weather": ["Sunny", "Cloudy", "Rainy"],
+  "days_per_camera_weather": 2,
+  "frames_per_day": 2,
+  "selection": "Match upstream image paths against existing public original JPEGs. Exclude all camera/dates from the five-image segmentation pilot. Within each camera/weather choose two available dates at interior equal-spacing quantiles, then frames at time-order quantiles 1/3 and 2/3. No selection by car labels, predictions or occupancy. Exactly36 frames or fail.",
+  "variants": ["full", "tiled"],
+  "instance_match_iou": 0.5,
+  "rasterization": "COCO polygon rasterization using optional pycocotools; image-coordinate masks clipped to annotationsRectangle, which is mandatory. Predictions with no pixels inside this region are ignored, never false positives.",
+  "instance_grouping": "Use unchanged frozen cross-tile duplicate groups. Each group instance is union of ALL its raw masks, confidence maximum among members. Count surviving split groups as separate detections, so duplicates remain penalized.",
+  "matching": "Class-agnostic annotated vehicles versus COCO car/bus/truck predictions, confidence floor0.35 unchanged. Descending-score greedy one-to-one mask IoU>=0.5; also report independent tight-mask-box matching at0.5. No AP/COCO benchmark claim with this confidence-truncated, small selected sample.",
+  "metrics": ["instance TP/FP/FN and precision/recall at maskIoU0.5", "tight-mask-box TP/FP/FN and precision/recall at boxIoU0.5", "matched mask IoU distribution", "visible vehicle union pixel precision/recall/IoU", "per-camera and per-weather results", "paired full-frame/tiled metrics and raw CPU times"],
+  "scope": "Small evaluation-only diagnostic, not official cross-dataset MetaPKLot benchmark, independent parking validation, parkable-gap quality, quantization or energy measurement. Current YOLO weights, thresholds and320px inputs unchanged. No training or automatic data expansion. Freeze provenance/selected images/annotations/code before inference, seal each frame checkpoint, permit manual pause/resume and preserve interrupted writes.",
+  "next_phase": "Review measured misses/false detections/mask errors before deciding whether fine-tuning, tile merging or another intervention is justified. Embedded memory and PV energy remain mandatory unverified deployment gates."
+}

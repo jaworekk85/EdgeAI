@@ -1,0 +1,9 @@
+{
+  "status": "user_authorized_2026-12-12_box_to_mask_pilot",
+  "scope": "Offline annotation assistance only. No student fine-tuning, deployment or full-dataset generation before pilot review.",
+  "teacher": "SAM2.1 tiny via installed ultralytics8.3.221, CPU FP32,1024 input, one mask per box. GrabCut5 iterations as classical comparison. Heavy dependencies lazy; teacher never runs on camera.",
+  "sample": "At most6 original frames and3 area-quantile cars per frame. First verify on existing MetaPKLot TRAIN frames only, two frames per camera; ground-truth masks for evaluation only. CARPK uses local authorized unpacked data, official train.txt only, metadata-selected across filename sequence groups. No TEST decoding or reuse of PUCPR+ as independent parking.",
+  "screen": "Fixed provisional checks: nonempty mask, predicted quality>=0.8 for SAM, mask containment inside box>=0.95, mask/box area0.2..0.95, largest component fraction>=0.8. These checks do not certify correctness. No threshold fitting against reference masks.",
+  "review": "Save every predicted mask, prompt box, teacher score, checks and input/code/model identities. Contact sheets and independent reference IoU where available. Pseudo-labels cannot serve as ground truth for final evaluation. No automatic acceptance into student training.",
+  "access": "Official CARPK archive requires author EULA form and emailed password. Do not submit personal data or obtain credentials on user's behalf. Use authorized local unpacked files once supplied."
+}

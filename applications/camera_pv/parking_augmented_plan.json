@@ -1,0 +1,13 @@
+{
+  "status": "user_authorized_2026-12-11_broader_training_and_parking_decision_proxy",
+  "weights": "results/camera_pv_segmentation_finetune/20261211T221825402068Z_56dfdbaae7/epoch_001_cc456c80b3544a4cb9b24349fd1747de/resume.pt",
+  "training_days": "Preserve original TRAIN camera/dates only. Select up to6 time-quantile original frames per day from complete MetaPKLot annotations, then six metadata-selected320px tiles wholly inside annotationsRectangle. No hard replay or TEST-derived mining.",
+  "test": "Three previously unexposed camera/dates per camera, two frames per day;18 frames. Exclude every prior segmentation TRAIN/VAL/TEST and pilot day globally. Freeze before TRAIN pixel decoding. Public original XML occupancy labels enable only predefined-slot proxy evaluation, not metric unmarked-gap fit or maneuverability.",
+  "epochs": 6,
+  "online_photometry": "TRAIN only, probability0.7 per image: mean-preserving contrast0.7–1.3, gamma0.75–1.35, brightness0.75–1.25, smooth shadow attenuation<=0.25, Gaussian noise sigma<=0.015;3px blur with probability0.15. Clamp0..1. No mask/box coordinate change.",
+  "geometry": "Official pinned YOLO polygon-aware transforms: rotation±3deg, translation±4%, scale±10%, horizontal flip0.5. No perspective/mosaic/mixup or synthetic occluders. Original80-class head and320 input unchanged.",
+  "selection": "Original model eligible; baseline and candidate evaluated on same54 VAL tiles. Best VAL mask mAP50-95 across6 epochs. Fixed confidence0.35 and already frozen whole-mask NMS; no TEST policy fitting.",
+  "decision_proxy": "Use conservative union of all raw vehicle masks. Slots touching unknown map or outside monitored area abstain. Select one image-space overlap threshold from0.02/0.05/0.10 on baseline VAL only, maximizing free recall under internal false-free<=1% and>=10 free predictions; if infeasible choose lowest observed risk and label calibration_failed. Freeze threshold for both baseline/new model and held-out TEST. Include unknowns in full-population free recall and report coverage/support/errors. XML labels and hidden-car masks are not usable-gap or maneuver ground truth.",
+  "checkpoint": "Seal vendor and full FP32 model/optimizer/EMA/RNG states each epoch; mutable trainer cache/logs separate. Cooperative pause at epoch boundary; do not claim bit-identical resumed minibatch ordering.",
+  "limits": "Same known parking environments; daytime/weather variability, no field/PV/MCU or night proof. No physically certified gap until measured calibration and access ground truth exist. One bounded fit only, no automatic retry experiment."
+}

@@ -1,0 +1,22 @@
+{
+  "status": "user_authorized_2026-12-11_steps_1_2_3",
+  "training_protocol": "artifacts/camera_pv_segmentation_finetune/20261211T210956884604Z_bec859c59c",
+  "weights": "results/camera_pv_segmentation_finetune/20261211T210956884604Z_bec859c59c/epoch_002_0e436e63e9014a72974b15b75df0b2af/resume.pt",
+  "step1": "Evaluate exactly three fixed policies on original9 full VAL frames: legacy union, representative of legacy groups, whole-mask cross-tile suppression. Choose highest mask F1 among policies losing at most1 percentage point recall versus legacy, earliest on ties. Freeze before reused TEST. Do not tune confidence0.35 or input320.",
+  "step2": "Assistant provisional image-plane monitoring envelopes and conservative canopy masks drawn using first VAL image per camera only. These are not verified legal parking boundaries or ground footprints. No slot labels, TEST pixels or occupancy determine maps. Unknown overrides any apparent vacancy. Report full-population metrics as well as conditional monitored/visible metrics and excluded truth counts; cannot claim higher coverage by hiding occlusions.",
+  "step3": "One additional2-epoch warm fine-tune, same80-class YOLO11n-seg/input320, lr5e-5. Use only previous TRAIN tiles for hard-negative/positive mining; repeat up to4 high-error tiles per camera/weather stratum once, retain all216 originals. Keep54 VAL tiles. Preserve original candidate as eligible fallback; choose using VAL mask mAP50-95 only. Freeze new untouched TEST dates before mining, exclude all previous TRAIN/VAL/TEST and36/pilot dates globally by camera/day. Fail rather than recycle dates. Compare original fine-tuned candidate and new candidate on same18 fresh frames, including fixed postprocessing and provisional monitoring maps. No automatic further fit or board/energy claim.",
+  "maps": {
+    "PUCPR": {
+      "parking": [[0,140],[1280,140],[1280,720],[0,720]],
+      "unknown": [[[1080,140],[1280,140],[1280,420],[1200,420],[1120,330]],[[390,720],[420,650],[650,580],[860,520],[1060,520],[1210,630],[1280,720]]]
+    },
+    "UFPR04": {
+      "parking": [[0,270],[220,110],[1015,90],[1280,250],[1280,720],[0,720]],
+      "unknown": [[[70,420],[190,350],[370,340],[560,360],[700,460],[690,610],[540,720],[140,720],[85,620]],[[1070,0],[1280,0],[1280,400],[1150,410],[1070,300]]]
+    },
+    "UFPR05": {
+      "parking": [[0,0],[1280,0],[1280,720],[550,720],[340,510],[130,260],[0,200]],
+      "unknown": [[[60,150],[140,120],[280,470],[220,540],[80,370]],[[1040,0],[1280,0],[1280,180],[1100,170]]]
+    }
+  }
+}
